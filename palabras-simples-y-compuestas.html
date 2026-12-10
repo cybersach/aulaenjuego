@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palabras simples y compuestas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#fff3e0;color:#3e2723;min-height:100vh;display:flex;flex-direction:column}
+.wrap{width:100%;max-width:820px;margin:0 auto;padding:12px;flex:1}
+.banner{width:100%;min-height:90px;background:linear-gradient(135deg,#fb8c00 0%,#e65100 100%);border-left:8px solid #ffcc80;border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:15px 30px;box-sizing:border-box;box-shadow:0 4px 6px rgba(0,0,0,.1);flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.banner span.t{color:#fff;font-size:clamp(1.2rem,2.5vw,1.8rem);font-weight:bold;letter-spacing:.5px;text-transform:uppercase}
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 3px 8px rgba(0,0,0,.12);margin-bottom:14px}
+h2{margin:0 0 8px;color:#e65100}
+.enun{background:#ffe0b2;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:1.05rem}
+input[type=text]{width:100%;font-size:1.3rem;padding:12px;border:3px solid #ffb74d;border-radius:10px;margin:10px 0}
+button{font:inherit;cursor:pointer}
+.btn{background:#e65100;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:1.15rem;font-weight:bold}
+.btn:hover{background:#bf360c}
+.btn.sec{background:#8d6e63}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mi{background:#fff8e1;border:3px solid #ffb74d;border-radius:12px;padding:14px;text-align:left;color:#3e2723}
+.mi:hover{background:#ffe0b2}
+.mi b{display:block;font-size:1.15rem;margin-bottom:4px}
+.mi small{display:block}
+.medals{font-size:1.3rem;margin-top:4px}
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:bold;margin-bottom:10px}
+.bar span{background:#fff8e1;border-radius:20px;padding:4px 12px;border:2px solid #ffcc80}
+.q{font-size:clamp(1.4rem,4vw,2rem);font-weight:bold;text-align:center;margin:14px 0;color:#bf360c}
+.q small{display:block;font-size:1rem;color:#5d4037;font-weight:normal;margin-top:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opt{background:#fff;border:3px solid #ffb74d;border-radius:12px;padding:14px;font-size:1.2rem;color:#3e2723}
+.opt:hover:not(:disabled){background:#fff3e0}
+.opt.ok{background:#c8e6c9;border-color:#2e7d32}
+.opt.ko{background:#ffcdd2;border-color:#c62828}
+.fb{margin-top:14px;padding:12px;border-radius:10px;font-size:1.05rem}
+.fb.ok{background:#e8f5e9}.fb.ko{background:#ffebee}
+.msg{font-weight:bold;text-align:center;margin:8px 0;color:#2e7d32;min-height:1.4em}
+.big{font-size:2.4rem;text-align:center}
+footer{background:#e65100;color:#fff;text-align:center;padding:10px 12px;font-size:.9rem;position:sticky;bottom:0}
+footer a{color:#fff}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="banner"><span class="t">Palabras simples y compuestas</span><span style="font-size:2rem;opacity:.9" aria-hidden="true">🧩</span></div>
+<div id="app"></div>
+</div>
+
+<script>
+'use strict';
+// ===== DATOS (verificados) =====
+// Compuestas: [palabra, [partes]]
+var COMP=[
+['paraguas',['para','aguas']],['parasol',['para','sol']],['paracaídas',['para','caídas']],
+['abrelatas',['abre','latas']],['sacacorchos',['saca','corchos']],['sacapuntas',['saca','puntas']],
+['lavavajillas',['lava','vajillas']],['lavaplatos',['lava','platos']],['quitamanchas',['quita','manchas']],
+['portaaviones',['porta','aviones']],['portarretratos',['porta','retratos']],['portaminas',['porta','minas']],
+['guardabosques',['guarda','bosques']],['pasamanos',['pasa','manos']],['pasatiempos',['pasa','tiempos']],
+['pasamontañas',['pasa','montañas']],['pasapurés',['pasa','purés']],['saltamontes',['salta','montes']],
+['espantapájaros',['espanta','pájaros']],['rascacielos',['rasca','cielos']],['rompecabezas',['rompe','cabezas']],
+['tocadiscos',['toca','discos']],['girasol',['gira','sol']],['mediodía',['medio','día']],
+['sinfín',['sin','fin']],['ciempiés',['cien','pies']],['maniatar',['mano','atar']],
+['videollamada',['vídeo','llamada']],['bienestar',['bien','estar']],['coliflor',['col','flor']],
+['cumpleaños',['cumple','años']],['telaraña',['tela','araña']],['tentempié',['tente','en','pie']],
+['enhorabuena',['en','hora','buena']],['tejemaneje',['teje','maneje']],['vaivén',['va','y','ven']]
+];
+var SIMPLES=['sol','mesa','libro','flor','casa','árbol','pie','cielo','mano','perro','pan','luna','tren','silla','mar','agua','día','boca','pez','gato'];
+// Verbo + sustantivo: [verbo, sustantivo, compuesta]
+var VN=[
+['abre','latas','abrelatas'],['saca','corchos','sacacorchos'],['saca','puntas','sacapuntas'],
+['lava','vajillas','lavavajillas'],['lava','platos','lavaplatos'],['quita','manchas','quitamanchas'],
+['porta','aviones','portaaviones'],['porta','retratos','portarretratos'],['porta','minas','portaminas'],
+['guarda','bosques','guardabosques'],['pasa','manos','pasamanos'],['pasa','tiempos','pasatiempos'],
+['pasa','montañas','pasamontañas'],['pasa','purés','pasapurés'],['para','aguas','paraguas'],
+['para','sol','parasol'],['para','caídas','paracaídas'],['salta','montes','saltamontes'],
+['espanta','pájaros','espantapájaros'],['rasca','cielos','rascacielos'],['rompe','cabezas','rompecabezas'],
+['toca','discos','tocadiscos']
+];
+// Verbo que falta: [compuesta, sustantivo, correcto, [3 distractores sin palabra real]]
+var FALTA=[
+['abrelatas','latas','abre',['lava','para','quita']],
+['sacacorchos','corchos','saca',['lava','para','quita']],
+['sacapuntas','puntas','saca',['lava','abre','para']],
+['lavavajillas','vajillas','lava',['abre','para','quita']],
+['lavaplatos','platos','lava',['abre','quita','para']],
+['quitamanchas','manchas','quita',['abre','para','porta']],
+['portaaviones','aviones','porta',['guarda','abre','lava']],
+['portarretratos','retratos','porta',['lava','abre','para']],
+['portaminas','minas','porta',['abre','para','quita']],
+['guardabosques','bosques','guarda',['abre','lava','para']],
+['pasamanos','manos','pasa',['abre','porta','para']],
+['paraguas','aguas','para',['abre','porta','quita']],
+['parasol','sol','para',['abre','lava','quita']],
+['paracaídas','caídas','para',['abre','lava','quita']],
+['saltamontes','montes','salta',['lava','abre','quita']],
+['espantapájaros','pájaros','espanta',['lava','abre','quita']],
+['rascacielos','cielos','rasca',['lava','abre','quita']],
+['rompecabezas','cabezas','rompe',['lava','abre','quita']],
+['tocadiscos','discos','toca',['lava','abre','para']]
+];
+// Definiciones: [compuesta, definición]
+var DEF=[
+['abrelatas','Objeto que sirve para abrir latas.'],
+['sacacorchos','Utensilio que sirve para sacar el corcho de las botellas.'],
+['sacapuntas','Objeto que sirve para afilar la punta de los lápices.'],
+['paraguas','Objeto que sirve para protegerse de la lluvia.'],
+['parasol','Objeto parecido a un paraguas que protege del sol.'],
+['paracaídas','Aparato que frena la caída de una persona que salta de un avión.'],
+['lavavajillas','Máquina que lava los platos, los vasos y los cubiertos.'],
+['rascacielos','Edificio muy alto, de muchos pisos.'],
+['rompecabezas','Juego de piezas sueltas que hay que encajar.'],
+['tocadiscos','Aparato que sirve para escuchar discos.'],
+['girasol','Planta de flor grande y amarilla que gira siguiendo al sol.'],
+['saltamontes','Insecto de patas traseras largas que da grandes saltos.'],
+['espantapájaros','Muñeco que se coloca en el campo para ahuyentar a los pájaros.'],
+['telaraña','Red que teje una araña.'],
+['cumpleaños','Día en que se celebra el aniversario del nacimiento de una persona.'],
+['quitamanchas','Producto que sirve para quitar las manchas.'],
+['mediodía','Momento del día en que el Sol está más alto, hacia las doce.'],
+['tentempié','Alimento ligero que se toma entre las comidas.'],
+['enhorabuena','Felicitación que se da a alguien por algo bueno que le ha pasado.'],
+['vaivén','Movimiento de un cuerpo primero hacia un lado y luego hacia el otro.'],
+['pasamontañas','Gorro que cubre la cabeza y el cuello y deja al descubierto solo parte de la cara.'],
+['ciempiés','Animal pequeño y alargado que tiene muchísimas patas.']
+];
+// ===== GENERADORES =====
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pick(a,n){return shuffle(a).slice(0,n)}
+function unir(p){return p.join(' + ')}
+function opts(correct,wrongs){return shuffle([correct].concat(wrongs))}
+var COMPW=COMP.map(function(c){return c[0]});
+function noCompuesta(w){return COMPW.indexOf(w)<0}
+
+function gen1(){ // simple o compuesta
+  var items=pick(COMP,5).map(function(c){return {t:c[0],a:'compuesta',e:'«'+c[0]+'» es una palabra compuesta: está formada por '+c[1].join(' + ')+'.'}})
+   .concat(pick(SIMPLES,5).map(function(s){return {t:s,a:'simple',e:'«'+s+'» es una palabra simple: no se forma uniendo otras palabras.'}}));
+  return shuffle(items).map(function(i){return {q:i.t,sub:'¿Es una palabra simple o compuesta?',o:['simple','compuesta'],a:i.a,e:i.e,fixed:true}});
+}
+function gen2(){ // separar
+  var parts=[];COMP.forEach(function(c){c[1].forEach(function(p){if(parts.indexOf(p)<0)parts.push(p)})});
+  return pick(COMP,10).map(function(c){
+    var right=unir(c[1]),wr=[],tries=0;
+    while(wr.length<3&&tries++<200){
+      var p=c[1].slice(),k=rnd(p.length);p[k]=parts[rnd(parts.length)];
+      var s=unir(p);
+      if(s!==right&&p.join('')!==c[0]&&wr.indexOf(s)<0)wr.push(s);
+    }
+    return {q:c[0],sub:'¿Qué palabras se han unido para formarla?',o:opts(right,wr),a:right,e:'«'+c[0]+'» = '+right+'.'};
+  });
+}
+function gen3(){ // unir verbo + sustantivo
+  return pick(VN,10).map(function(v){
+    var wr=pick(VN.filter(function(x){return x[2]!==v[2]}),3).map(function(x){return x[2]});
+    return {q:v[0]+' + '+v[1],sub:'¿Qué palabra compuesta formamos?',o:opts(v[2],wr),a:v[2],e:v[0]+' + '+v[1]+' = «'+v[2]+'». Se escribe junta, en una sola palabra.'};
+  });
+}
+function gen4(){ // verbo que falta
+  return pick(FALTA,10).map(function(f){
+    return {q:'___ + '+f[1],sub:'¿Qué verbo falta para formar «'+f[0]+'»?',o:opts(f[2],f[3]),a:f[2],e:'«'+f[0]+'» = '+f[2]+' + '+f[1]+'.'};
+  });
+}
+function gen5(){ // definición
+  return pick(DEF,10).map(function(d){
+    var wr=pick(DEF.filter(function(x){return x[0]!==d[0]}),3).map(function(x){return x[0]});
+    return {q:d[1],sub:'¿De qué palabra compuesta se trata?',o:opts(d[0],wr),a:d[0],e:'Es «'+d[0]+'».',small:true};
+  });
+}
+var ACT=[
+ {n:'¿Simple o compuesta?',d:'Clasifica cada palabra.',en:'Lee la palabra y elige si es simple (no se forma con otras palabras) o compuesta (se forma uniendo dos o más palabras).',g:gen1,i:'🔍'},
+ {n:'Separa la compuesta',d:'Descubre sus partes.',en:'Cada palabra compuesta se forma con dos o más palabras simples. Elige cuáles se han unido.',g:gen2,i:'✂️'},
+ {n:'Forma la compuesta',d:'Une verbo y sustantivo.',en:'Une las dos palabras y elige la palabra compuesta que resulta.',g:gen3,i:'🧩'},
+ {n:'¿Qué verbo falta?',d:'Completa la compuesta.',en:'Mira el sustantivo y elige el verbo que falta para formar la palabra compuesta.',g:gen4,i:'❓'},
+ {n:'Adivina la palabra',d:'Lee el significado.',en:'Lee el significado y elige la palabra compuesta correcta.',g:gen5,i:'💡'}
+];
+if(typeof module!=='undefined')module.exports={ACT:ACT,COMP:COMP,SIMPLES:SIMPLES,VN:VN,FALTA:FALTA,DEF:DEF};
+// ===== INTERFAZ =====
+if(typeof document!=='undefined'){(function(){
+var app=document.getElementById('app'),st=null,timer=null;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function medal(n){return n>=9?'🥇':n>=7?'🥈':n>=5?'🥉':''}
+function menu(){
+  clearInterval(timer);
+  var h='<div class="card"><h2>Palabras simples y compuestas</h2><p class="enun">Elige una actividad. Cada una tiene 10 ejercicios distintos cada vez que juegas. Consigue medallas: 🥉 con 5 aciertos, 🥈 con 7 y 🥇 con 9 o más.</p><div class="menu">';
+  ACT.forEach(function(a,i){h+='<button class="mi" data-i="'+i+'"><b>'+a.i+' '+(i+1)+'. '+esc(a.n)+'</b><small>'+esc(a.d)+'</small></button>'});
+  app.innerHTML=h+'</div></div>';
+  Array.prototype.forEach.call(app.querySelectorAll('.mi'),function(b){b.onclick=function(){play(+b.getAttribute('data-i'))}});
+}
+function play(i){
+  st={i:i,qs:ACT[i].g(),k:0,score:0,ok:0,streak:0,t:0,msg:''};
+  clearInterval(timer);timer=setInterval(function(){st.t++;var e=document.getElementById('tm');if(e)e.textContent=fmt(st.t)},1000);
+  show();
+}
+function fmt(s){return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function show(){
+  var q=st.qs[st.k],a=ACT[st.i];
+  var h='<div class="card"><h2>'+a.i+' '+esc(a.n)+'</h2><p class="enun">'+esc(a.en)+'</p><div class="bar"><span>Pregunta '+(st.k+1)+'/10</span><span>⭐ '+st.score+'</span><span>⏱️ <b id="tm">'+fmt(st.t)+'</b></span></div>';
+  h+='<div class="msg">'+esc(st.msg)+'</div><div class="q">'+(q.small?'<span style="font-size:1.2rem">'+esc(q.q)+'</span>':esc(q.q))+'<small>'+esc(q.sub)+'</small></div><div class="opts">';
+  q.o.forEach(function(o,j){h+='<button class="opt" data-j="'+j+'">'+esc(o)+'</button>'});
+  app.innerHTML=h+'</div><div id="fb"></div></div>';
+  Array.prototype.forEach.call(app.querySelectorAll('.opt'),function(b){b.onclick=function(){answer(b)}});
+}
+function answer(b){
+  var q=st.qs[st.k],right=b.textContent===q.a;
+  Array.prototype.forEach.call(app.querySelectorAll('.opt'),function(x){x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});
+  if(right){st.ok++;st.streak++;st.score+=10+(st.streak>1?Math.min(st.streak-1,5)*2:0)}else{b.classList.add('ko');st.streak=0}
+  var last=st.k===9;
+  var m;
+  if(right){m=st.streak>=3?'¡Racha de '+st.streak+'! Eres imparable 🔥':['¡Muy bien! 🎉','¡Correcto! 👏','¡Genial! ⭐'][rnd(3)]}
+  else m=['¡Casi! Fíjate en la explicación 💪','No pasa nada, ¡así se aprende! 🌱','¡Ánimo! La próxima la aciertas 😊'][rnd(3)];
+  if(st.k===4)m+=' ¡Ya llevas la mitad!';
+  if(last)m+=' ¡Última pregunta superada!';
+  st.msg=(st.k===4?'':'')+'';
+  document.getElementById('fb').innerHTML='<div class="fb '+(right?'ok':'ko')+'"><b>'+esc(m)+'</b><br>'+(right?'':'La respuesta correcta es: <b>'+esc(q.a)+'</b>. ')+esc(q.e)+'</div><p style="text-align:center"><button class="btn" id="nx">'+(last?'Ver resultado':'Siguiente ➜')+'</button></p>';
+  document.getElementById('nx').onclick=function(){if(last)end();else{st.k++;st.msg=st.streak>=2?'¡Sigue así! Racha: '+st.streak+' 🔥':'';show()}};
+}
+function end(){
+  clearInterval(timer);
+  var bonus=st.ok===10?20:0,total=st.score+bonus;
+  var f=st.ok>=9?'¡Fantástico! Dominas las palabras simples y compuestas.':st.ok>=7?'¡Muy bien! Casi lo tienes todo dominado.':st.ok>=5?'¡Buen trabajo! Con otra partida lo bordas.':'¡Ánimo! Repasa y vuelve a intentarlo, ¡tú puedes!';
+  app.innerHTML='<div class="card"><h2>Resultado</h2><p class="enun">Has terminado la actividad «'+esc(ACT[st.i].n)+'».</p><div class="big">'+(medal(st.ok)||'💪')+'</div><p style="text-align:center;font-size:1.2rem"><b>'+st.ok+'/10</b> aciertos<br>⭐ '+total+' puntos'+(bonus?' (incluye +20 por pleno)':'')+'<br>⏱️ '+fmt(st.t)+'</p><p class="msg">'+esc(f)+'</p><p style="text-align:center"><button class="btn" id="re">Repetir</button> <button class="btn sec" id="mn">Menú</button></p></div>';
+  document.getElementById('re').onclick=function(){play(st.i)};document.getElementById('mn').onclick=menu;
+}
+menu();
+})()}
+</script></body></html>
