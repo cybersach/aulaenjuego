@@ -567,11 +567,12 @@
         <div id="screen-game" class="screen">
             <div class="game-header">
                 <button class="btn-icon" onclick="showHomeScreen()" aria-label="Tornar al menú">⌂</button>
-                <div class="stat-box round"> <span id="round-val">1</span>/<span id="round-total">8</span></div>
+                <div class="stat-box round"> <span id="round-val">1</span>/<span id="round-total">10</span></div>
                 <div class="stat-box score"> <span id="score-val">0</span> pts</div>
                 <div class="stat-box streak"> Ratxa: <span id="streak-val">0</span></div>
             </div>
 
+            <p id="game-time" style="font-weight:700">Temps: 0:00</p>
             <div class="word-display-box">
                 <div id="instruction-prompt" class="instruction-prompt">Instrucció</div>
                 <div class="main-word" id="word-target">---</div>
@@ -594,6 +595,8 @@
                 <span style="font-size: 0.8rem; font-weight: 700; color: #64748B;">PUNTS</span>
             </div>
 
+            <p id="final-time" style="font-weight:700"></p>
+            <p id="final-medal" style="font-weight:700"></p>
             <p id="final-eval" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 25px; max-width: 400px;"></p>
 
             <div style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;">
@@ -760,13 +763,27 @@
             { statement: "Caragol: porta accent en la O perquè acaba en L.", correct: false, explanation: "Fals! Caragol és aguda i acaba en L (no és vocal, vocal+s, -en ni -in), així que NO porta accent." },
             { statement: "Fàcil: porta accent perquè és plana i no acaba en cap terminació d'aguda.", correct: true, explanation: "Correcte! Les planes s'accentuen quan NO acaben en vocal, vocal+s, -en o -in." },
             { statement: "També: porta accent tancat en la e i és una paraula aguda acabada en vocal.", correct: true, explanation: "Correcte! En «també», la vocal tònica porta accent tancat (é)." }
+            ,{ statement: "Història: és esdrúixola i porta accent.", correct: true, explanation: "His-tò-ri-a: la síl·laba tònica és l’antepenúltima. Les esdrúixoles s’accentuen." }
+            ,{ statement: "Paper: porta accent perquè és aguda.", correct: false, explanation: "Paper és aguda, però acaba en -r. Per això no porta accent." }
+            ,{ statement: "Exàmens: és plana i porta accent.", correct: true, explanation: "Exàmens és plana i acaba en -ns, una terminació que demana accent en les planes." }
+            ,{ statement: "Carrer: és plana i no porta accent.", correct: false, explanation: "Car-rer és aguda: la síl·laba tònica és l’última. Com que acaba en -r, no porta accent." }
+            ,{ statement: "Màquina: no porta accent perquè acaba en vocal.", correct: false, explanation: "Màquina és esdrúixola. Porta accent encara que acabe en vocal." }
+            ,{ statement: "Café: és aguda i acaba en vocal.", correct: true, explanation: "Café és aguda i acaba en vocal, així que porta accent." }
+            ,{ statement: "Amic: porta accent perquè acaba en consonant.", correct: false, explanation: "Amic és aguda i acaba en -c. No porta accent." }
+            ,{ statement: "Pati: és plana i no porta accent.", correct: true, explanation: "Pa-ti és plana i acaba en vocal; per això no porta accent." }
         ];
 
         let currentMode = 1;
         let score = 0;
+        let correctCount = 0;
+        let roundStarted = 0;
+        const formatTime = ms => {
+            const secs = Math.max(0, Math.floor(ms / 1000));
+            return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+        };
         let streak = 0;
         let roundCounter = 0;
-        const TOTAL_ROUNDS = 8;
+        const TOTAL_ROUNDS = 10;
         let activeWordDeck = [];
         let activeTFDeck = [];
         let currentWordObj = null;
@@ -777,6 +794,11 @@
 
         const screenHome = document.getElementById('screen-home');
         const screenGame = document.getElementById('screen-game');
+        setInterval(() => {
+            if (screenGame.classList.contains('active')) {
+                document.getElementById('game-time').textContent = 'Temps: ' + formatTime(performance.now() - roundStarted);
+            }
+        }, 500);
         const screenResults = document.getElementById('screen-results');
         const instructionPrompt = document.getElementById('instruction-prompt');
         const wordTarget = document.getElementById('word-target');
@@ -850,6 +872,9 @@
             locked = false;
             currentMode = mode;
             score = 0;
+            correctCount = 0;
+            roundStarted = performance.now();
+            document.getElementById('game-time').textContent = 'Temps: 0:00';
             streak = 0;
             roundCounter = 0;
             activeWordDeck = shuffle(MASTER_WORD_BANK);
@@ -1063,6 +1088,7 @@
             if (locked) return;
             locked = true;
             sound.playCorrect();
+            correctCount++;
             score += 10 + (streak * 2);
             streak++;
             updateStatsUI();
@@ -1132,13 +1158,15 @@
             document.getElementById('final-score').textContent = score;
 
             const evalEl = document.getElementById('final-eval');
-            if (score >= 90) {
-                evalEl.textContent = "Extraordinari! Tens un domini perfecte de les regles d'accentuació en valencià. 🌟";
+            document.getElementById('final-time').textContent = `${correctCount} de ${TOTAL_ROUNDS} encerts · Temps: ${formatTime(performance.now() - roundStarted)}`;
+            document.getElementById('final-medal').textContent = correctCount >= 9 ? 'Medalla d’or' : correctCount >= 7 ? 'Medalla de plata' : correctCount >= 5 ? 'Medalla de bronze' : 'Encara no has guanyat cap medalla';
+            if (correctCount >= 9) {
+                evalEl.textContent = "Extraordinari! Tens un molt bon domini de les regles d'accentuació en valencià.";
                 safeConfetti({ particleCount: 100, spread: 100, origin: { y: 0.5 } });
-            } else if (score >= 50) {
-                evalEl.textContent = "Molt bona feina! Estàs molt a prop de la perfecció. Continua practicant. 👍";
+            } else if (correctCount >= 5) {
+                evalEl.textContent = "Molt bona feina! Estàs molt a prop de la perfecció. Continua practicant.";
             } else {
-                evalEl.textContent = "Bon intent! Et suggerisc repassar la xuleta de regles i tornar a intentar-ho. 💪";
+                evalEl.textContent = "Bon intent! Et suggerisc repassar la xuleta de regles i tornar a intentar-ho.";
             }
         }
     </script>
