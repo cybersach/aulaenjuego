@@ -44,7 +44,7 @@ footer a{color:#fff}
 </head>
 <body>
 <div class="wrap">
-<div class="banner"><span class="t">Palabras simples y compuestas</span><span style="font-size:2rem;opacity:.9" aria-hidden="true">🧩</span></div>
+<div class="banner"><span class="t">Palabras simples y compuestas</span><span style="font-size:2rem;opacity:.9" aria-hidden="true"></span></div>
 <div id="app"></div>
 </div>
 
@@ -169,21 +169,21 @@ function gen5(){ // definición
   });
 }
 var ACT=[
- {n:'¿Simple o compuesta?',d:'Clasifica cada palabra.',en:'Lee la palabra y elige si es simple (no se forma con otras palabras) o compuesta (se forma uniendo dos o más palabras).',g:gen1,i:'🔍'},
- {n:'Separa la compuesta',d:'Descubre sus partes.',en:'Cada palabra compuesta se forma con dos o más palabras simples. Elige cuáles se han unido.',g:gen2,i:'✂️'},
- {n:'Forma la compuesta',d:'Une verbo y sustantivo.',en:'Une las dos palabras y elige la palabra compuesta que resulta.',g:gen3,i:'🧩'},
- {n:'¿Qué verbo falta?',d:'Completa la compuesta.',en:'Mira el sustantivo y elige el verbo que falta para formar la palabra compuesta.',g:gen4,i:'❓'},
- {n:'Adivina la palabra',d:'Lee el significado.',en:'Lee el significado y elige la palabra compuesta correcta.',g:gen5,i:'💡'}
+ {n:'¿Simple o compuesta?',d:'Clasifica cada palabra.',en:'Lee la palabra y elige si es simple (no se forma con otras palabras) o compuesta (se forma uniendo dos o más palabras).',g:gen1,i:''},
+ {n:'Separa la compuesta',d:'Descubre sus partes.',en:'Cada palabra compuesta se forma con dos o más palabras simples. Elige cuáles se han unido.',g:gen2,i:''},
+ {n:'Forma la compuesta',d:'Une verbo y sustantivo.',en:'Une las dos palabras y elige la palabra compuesta que resulta.',g:gen3,i:''},
+ {n:'¿Qué verbo falta?',d:'Completa la compuesta.',en:'Mira el sustantivo y elige el verbo que falta para formar la palabra compuesta.',g:gen4,i:''},
+ {n:'Adivina la palabra',d:'Lee el significado.',en:'Lee el significado y elige la palabra compuesta correcta.',g:gen5,i:''}
 ];
 if(typeof module!=='undefined')module.exports={ACT:ACT,COMP:COMP,SIMPLES:SIMPLES,VN:VN,FALTA:FALTA,DEF:DEF};
 // ===== INTERFAZ =====
 if(typeof document!=='undefined'){(function(){
 var app=document.getElementById('app'),st=null,timer=null;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function medal(n){return n>=9?'🥇':n>=7?'🥈':n>=5?'🥉':''}
+function medal(n){return n>=9?'Oro':n>=7?'Plata':n>=5?'Bronce':''}
 function menu(){
   clearInterval(timer);
-  var h='<div class="card"><h2>Palabras simples y compuestas</h2><p class="enun">Elige una actividad. Cada una tiene 10 ejercicios distintos cada vez que juegas. Consigue medallas: 🥉 con 5 aciertos, 🥈 con 7 y 🥇 con 9 o más.</p><div class="menu">';
+  var h='<div class="card"><h2>Palabras simples y compuestas</h2><p class="enun">Elige una actividad. Cada una tiene 10 ejercicios distintos cada vez que juegas. Consigue bronce con 5 aciertos, plata con 7 y oro con 9 o más.</p><div class="menu">';
   ACT.forEach(function(a,i){h+='<button class="mi" data-i="'+i+'"><b>'+a.i+' '+(i+1)+'. '+esc(a.n)+'</b><small>'+esc(a.d)+'</small></button>'});
   app.innerHTML=h+'</div></div>';
   Array.prototype.forEach.call(app.querySelectorAll('.mi'),function(b){b.onclick=function(){play(+b.getAttribute('data-i'))}});
@@ -196,7 +196,7 @@ function play(i){
 function fmt(s){return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function show(){
   var q=st.qs[st.k],a=ACT[st.i];
-  var h='<div class="card"><h2>'+a.i+' '+esc(a.n)+'</h2><p class="enun">'+esc(a.en)+'</p><div class="bar"><span>Pregunta '+(st.k+1)+'/10</span><span>⭐ '+st.score+'</span><span>⏱️ <b id="tm">'+fmt(st.t)+'</b></span></div>';
+  var h='<div class="card"><h2>'+a.i+' '+esc(a.n)+'</h2><p class="enun">'+esc(a.en)+'</p><div class="bar"><span>Pregunta '+(st.k+1)+'/10</span><span>★ '+st.score+'</span><span> <b id="tm">'+fmt(st.t)+'</b></span></div>';
   h+='<div class="msg">'+esc(st.msg)+'</div><div class="q">'+(q.small?'<span style="font-size:1.2rem">'+esc(q.q)+'</span>':esc(q.q))+'<small>'+esc(q.sub)+'</small></div><div class="opts">';
   q.o.forEach(function(o,j){h+='<button class="opt" data-j="'+j+'">'+esc(o)+'</button>'});
   app.innerHTML=h+'</div><div id="fb"></div></div>';
@@ -208,19 +208,19 @@ function answer(b){
   if(right){st.ok++;st.streak++;st.score+=10+(st.streak>1?Math.min(st.streak-1,5)*2:0)}else{b.classList.add('ko');st.streak=0}
   var last=st.k===9;
   var m;
-  if(right){m=st.streak>=3?'¡Racha de '+st.streak+'! Eres imparable 🔥':['¡Muy bien! 🎉','¡Correcto! 👏','¡Genial! ⭐'][rnd(3)]}
-  else m=['¡Casi! Fíjate en la explicación 💪','No pasa nada, ¡así se aprende! 🌱','¡Ánimo! La próxima la aciertas 😊'][rnd(3)];
+  if(right){m=st.streak>=3?'¡Racha de '+st.streak+'! Eres imparable ':['¡Muy bien! ','¡Correcto! ','¡Genial! ★'][rnd(3)]}
+  else m=['¡Casi! Fíjate en la explicación ','No pasa nada, ¡así se aprende! ','¡Ánimo! La próxima la aciertas '][rnd(3)];
   if(st.k===4)m+=' ¡Ya llevas la mitad!';
   if(last)m+=' ¡Última pregunta superada!';
   st.msg=(st.k===4?'':'')+'';
   document.getElementById('fb').innerHTML='<div class="fb '+(right?'ok':'ko')+'"><b>'+esc(m)+'</b><br>'+(right?'':'La respuesta correcta es: <b>'+esc(q.a)+'</b>. ')+esc(q.e)+'</div><p style="text-align:center"><button class="btn" id="nx">'+(last?'Ver resultado':'Siguiente ➜')+'</button></p>';
-  document.getElementById('nx').onclick=function(){if(last)end();else{st.k++;st.msg=st.streak>=2?'¡Sigue así! Racha: '+st.streak+' 🔥':'';show()}};
+  document.getElementById('nx').onclick=function(){if(last)end();else{st.k++;st.msg=st.streak>=2?'¡Sigue así! Racha: '+st.streak+' ':'';show()}};
 }
 function end(){
   clearInterval(timer);
   var bonus=st.ok===10?20:0,total=st.score+bonus;
   var f=st.ok>=9?'¡Fantástico! Dominas las palabras simples y compuestas.':st.ok>=7?'¡Muy bien! Casi lo tienes todo dominado.':st.ok>=5?'¡Buen trabajo! Con otra partida lo bordas.':'¡Ánimo! Repasa y vuelve a intentarlo, ¡tú puedes!';
-  app.innerHTML='<div class="card"><h2>Resultado</h2><p class="enun">Has terminado la actividad «'+esc(ACT[st.i].n)+'».</p><div class="big">'+(medal(st.ok)||'💪')+'</div><p style="text-align:center;font-size:1.2rem"><b>'+st.ok+'/10</b> aciertos<br>⭐ '+total+' puntos'+(bonus?' (incluye +20 por pleno)':'')+'<br>⏱️ '+fmt(st.t)+'</p><p class="msg">'+esc(f)+'</p><p style="text-align:center"><button class="btn" id="re">Repetir</button> <button class="btn sec" id="mn">Menú</button></p></div>';
+  app.innerHTML='<div class="card"><h2>Resultado</h2><p class="enun">Has terminado la actividad «'+esc(ACT[st.i].n)+'».</p><div class="big">'+(medal(st.ok)||'')+'</div><p style="text-align:center;font-size:1.2rem"><b>'+st.ok+'/10</b> aciertos<br>★ '+total+' puntos'+(bonus?' (incluye +20 por pleno)':'')+'<br> '+fmt(st.t)+'</p><p class="msg">'+esc(f)+'</p><p style="text-align:center"><button class="btn" id="re">Repetir</button> <button class="btn sec" id="mn">Menú</button></p></div>';
   document.getElementById('re').onclick=function(){play(st.i)};document.getElementById('mn').onclick=menu;
 }
 menu();
