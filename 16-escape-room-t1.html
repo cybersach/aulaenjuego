@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escape Room de Cristianus I el Grande · Repasalandia</title>
+<style>
+    :root {
+        --primary: #8b0000;
+        --primary-dark: #5c0000;
+        --secondary: #d4af37;
+        --secondary-dark: #aa8c2c;
+        --bg-color: #f4ecd8;
+        --card-bg: #fffaf0;
+        --text-color: #2c221e;
+        --border-color: #c5a059;
+        --good: #28a745;
+        --bad: #dc3545;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    .container, .question-box, .options-container, .option-btn, .question-text, .explain, .modal-card { min-width: 0; overflow-wrap: anywhere; }
+    .option-btn, .btn-romano, .btn-secondary, .block-card { min-height: 44px; }
+    body {
+        font-family: 'Georgia', serif;
+        background-color: var(--bg-color);
+        background-image: radial-gradient(#e6d5b8 15%, transparent 16%), radial-gradient(#e6d5b8 15%, transparent 16%);
+        background-size: 60px 60px;
+        background-position: 0 0, 30px 30px;
+        color: var(--text-color);
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+    }
+    .container {
+        width: 100%;
+        max-width: 820px;
+        background: var(--card-bg);
+        border: 4px solid var(--border-color);
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        padding: 30px;
+        position: relative;
+    }
+    header { text-align: center; border-bottom: 3px double var(--border-color); padding-bottom: 20px; margin-bottom: 25px; }
+    h1 { color: var(--primary); font-size: 26px; margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 1px; }
+    h2, h3 { color: var(--primary); }
+    .subtitle { font-style: italic; color: #665; font-size: 15px; }
+    .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    button { font-family: 'Georgia', serif; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #1a56db; outline-offset: 2px; }
+
+    .btn-romano {
+        background-color: var(--primary); color: #fff; border: none; padding: 12px 25px; font-size: 16px;
+        border-radius: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: background .3s; margin-top: 15px;
+    }
+    .btn-romano:hover { background-color: var(--primary-dark); }
+    .btn-romano:disabled { background: #999; cursor: default; }
+    .btn-secondary {
+        background: transparent; color: var(--primary); border: 2px solid var(--border-color); padding: 8px 16px;
+        font-size: 14px; border-radius: 6px; cursor: pointer; margin: 6px 4px 0;
+    }
+    .btn-secondary:hover { background: #f2e6cb; }
+
+    /* Bienvenida */
+    .welcome { text-align: center; }
+    .welcome input { font-size: 20px; padding: 10px 14px; border: 2px solid var(--border-color); border-radius: 6px; width: 90%; max-width: 360px; text-align: center; font-family: 'Georgia', serif; }
+
+    /* Panel */
+    .player-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; background: #fff; border: 2px solid var(--border-color); border-radius: 8px; padding: 10px 14px; font-size: 15px; margin-bottom: 14px; }
+    .digit-slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0 18px; }
+    .slot { background: #2b2b2b; color: #777; border: 2px solid #555; border-radius: 8px; text-align: center; padding: 6px 2px; }
+    .slot small { display: block; font-size: 11px; color: #aaa; }
+    .slot span { font-size: 28px; font-weight: bold; line-height: 1.3; }
+    .slot.got { border-color: var(--secondary); background: #1d1d1d; }
+    .slot.got span { color: var(--secondary); }
+    .blocks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; margin-top: 10px; }
+    .block-card {
+        background: #fff; border: 2px solid var(--border-color); border-radius: 8px; padding: 15px; text-align: center;
+        cursor: pointer; transition: all .3s ease; font-size: 16px; color: var(--text-color); width: 100%;
+    }
+    .block-card h3 { margin: 4px 0 8px; font-size: 16px; }
+    .block-card p { margin: 0; font-size: 14px; }
+    .block-card:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(212,175,55,.4); border-color: var(--secondary); }
+    .block-card.completed { background-color: #eaf3de; border-color: #388a34; cursor: default; }
+    .block-card:disabled { opacity: 1; color: var(--text-color); }
+
+    /* Preguntas */
+    .question-box { background: #fff; border: 2px solid var(--border-color); padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+    .progress-bar { font-weight: bold; color: var(--primary); margin-bottom: 8px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .progress-track { height: 10px; background: #eadfc6; border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--secondary-dark), var(--secondary)); transition: width .4s; }
+    .quiz-meta { display: flex; justify-content: space-between; font-size: 14px; color: #665; margin-bottom: 10px; min-height: 20px; }
+    .question-text { font-size: 18px; margin-bottom: 20px; line-height: 1.5; }
+    .options-container { display: flex; flex-direction: column; gap: 10px; }
+    .option-btn {
+        background: #fdfaf3; border: 2px solid var(--border-color); padding: 12px 15px; border-radius: 6px; text-align: left;
+        font-size: 16px; cursor: pointer; transition: all .2s; color: var(--text-color);
+    }
+    .option-btn:hover:not(:disabled) { background: #f2e6cb; border-color: var(--primary); }
+    .option-btn:disabled { cursor: default; color: var(--text-color); }
+    .option-btn.good { background: #d4edda; border-color: var(--good); }
+    .option-btn.bad { background: #f8d7da; border-color: var(--bad); }
+    .option-btn .num { display: inline-block; min-width: 22px; color: var(--primary); font-weight: bold; }
+    .input-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .input-row input { flex: 1 1 200px; font-size: 20px; padding: 10px; border: 2px solid var(--border-color); border-radius: 6px; font-family: 'Georgia', serif; text-transform: uppercase; }
+    .input-row input.good { background: #d4edda; border-color: var(--good); }
+    .input-row input.bad { background: #f8d7da; border-color: var(--bad); }
+    .input-row .btn-romano { margin-top: 0; }
+    .feedback { margin-top: 15px; font-weight: bold; font-size: 16px; }
+    .explain { font-weight: normal; background: #fff8e1; border-left: 4px solid var(--secondary); padding: 8px 12px; margin: 10px 0; border-radius: 4px; font-size: 15px; }
+    .success { color: #2e7d32; }
+    .error { color: #c62828; }
+
+    /* Caja fuerte */
+    .safe-container { text-align: center; background: #2b2b2b; color: #fff; padding: 30px; border-radius: 12px; border: 5px solid var(--secondary); }
+    .safe-container h2 { color: var(--secondary); }
+    .safe-digits { display: flex; justify-content: center; gap: 10px; margin: 20px 0; }
+    .safe-input { flex: 1 1 0; min-width: 0; max-width: 50px; height: 60px; font-size: 28px; text-align: center; background: #111; color: var(--secondary); border: 2px solid var(--secondary); border-radius: 6px; font-family: 'Georgia', serif; }
+    .safe-container .feedback.success { color: #7be07f; }
+    .safe-container .feedback.error { color: #ff8a80; }
+    .shake { animation: shake .4s; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-8px)} 80%{transform:translateX(8px)} }
+    .treasure { font-size: 64px; animation: pop .8s ease-out; }
+    @keyframes pop { 0%{transform:scale(.2) rotate(-20deg);opacity:0} 70%{transform:scale(1.2) rotate(5deg);opacity:1} 100%{transform:scale(1) rotate(0)} }
+    #confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+    #confetti span { position: absolute; top: -40px; font-size: 28px; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+    /* Modal */
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-card { background: var(--card-bg); border: 4px solid var(--border-color); border-radius: 12px; padding: 24px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    .modal-card label { display: block; margin: 12px 0 4px; font-weight: bold; font-size: 14px; }
+    .modal-card input, .modal-card select { font-size: 16px; padding: 8px; border: 2px solid var(--border-color); border-radius: 6px; font-family: 'Georgia', serif; width: 100%; }
+    .big-digit { font-size: 64px; color: var(--secondary-dark); font-weight: bold; text-align: center; margin: 10px 0; }
+    .clue { font-style: italic; background: #fff8e1; padding: 10px 14px; border-left: 4px solid var(--secondary); border-radius: 4px; }
+    table.stats { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+    table.stats th, table.stats td { border: 1px solid var(--border-color); padding: 6px 8px; text-align: center; }
+    table.stats th { background: #f2e6cb; }
+    table.stats td:first-child { text-align: left; }
+
+    /* Diploma */
+    .diploma { text-align: center; border: 6px double var(--secondary-dark); padding: 28px 20px; background: #fffdf5; border-radius: 6px; }
+    .diploma h2 { font-size: 30px; margin: 6px 0; }
+    .diploma .name { font-size: 34px; color: var(--primary); border-bottom: 2px solid var(--secondary); display: inline-block; padding: 0 20px; margin: 10px 0; }
+
+    .footer-actions { text-align: center; margin-top: 22px; }
+    .credit { text-align: center; font-size: 13px; color: #665; margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--border-color); }
+    .credit a { color: var(--primary); }
+
+    @media (max-width: 700px) {
+        .container { padding: 20px; }
+        h1 { font-size: 22px; }
+        .question-text { font-size: 17px; }
+    }
+    @media (max-width: 520px) {
+        body { padding: 8px; }
+        .container { padding: 14px; border-width: 3px; }
+        header { padding-bottom: 14px; margin-bottom: 16px; }
+        h1 { font-size: 19px; letter-spacing: 0; }
+        .subtitle { font-size: 13px; }
+        .player-bar { font-size: 14px; padding: 8px 10px; justify-content: center; text-align: center; }
+        .digit-slots { gap: 5px; }
+        .slot { padding: 4px 0; }
+        .slot small { font-size: 9px; }
+        .slot span { font-size: 22px; }
+        .block-card { padding: 12px; }
+        .question-box { padding: 14px; }
+        .question-text { font-size: 16px; }
+        .option-btn { padding: 12px; font-size: 15px; }
+        .btn-romano { width: 100%; padding: 12px 14px; letter-spacing: 0; }
+        .input-row .btn-romano { width: 100%; }
+        .input-row input { flex-basis: 100%; }
+        .safe-container { padding: 18px 10px; border-width: 4px; }
+        .safe-digits { gap: 5px; }
+        .safe-input { height: 48px; font-size: 22px; }
+        .treasure { font-size: 48px; }
+        .modal { padding: 8px; }
+        .modal-card { padding: 16px; }
+        .big-digit { font-size: 52px; }
+        table.stats { font-size: 12px; }
+        table.stats th, table.stats td { padding: 4px; }
+        .diploma { padding: 18px 10px; }
+        .diploma h2 { font-size: 24px; }
+        .diploma .name { font-size: 26px; padding: 0 8px; }
+        .welcome input { width: 100%; }
+    }
+    @media (max-width: 340px) {
+        h1 { font-size: 17px; }
+        .slot span { font-size: 18px; }
+        .safe-input { height: 42px; font-size: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; transition: none !important; }
+    }
+    @media print {
+        body { background: #fff; padding: 0; display: block; }
+        .container { box-shadow: none; border: none; max-width: none; padding: 0; }
+        header, #welcome-screen, #dashboard-screen, #quiz-screen, #safe-screen, .no-print, .modal, #confetti { display: none !important; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🏛️ Escape Room de Cristianus I el Grande</h1>
+        <div class="subtitle">5º de Primaria • Tema 1: Matemáticas del Imperio Romano</div>
+    </header>
+
+    <!-- BIENVENIDA -->
+    <div id="welcome-screen" class="welcome hidden">
+        <p style="font-size:17px;">¡Salve, noble discente! El emperador Cristianus I ha sellado su cámara del tesoro. Supera los <b>6 bloques</b> de pruebas para conseguir los <b>6 dígitos</b> que abren su caja fuerte.</p>
+        <div><button id="btn-start" class="btn-romano">⚔️ Entrar en el Imperio</button></div>
+        <div class="credit">Juego creado por Cristian con ayuda de la IA | <a href="mailto:c.yustevalero@edu.gva.es">c.yustevalero@edu.gva.es</a></div>
+    </div>
+
+    <!-- PANEL PRINCIPAL -->
+    <div id="dashboard-screen" class="hidden">
+        <div class="player-bar" id="player-bar"></div>
+        <p style="text-align:center;font-size:16px;margin:8px 0;">Cada bloque superado te da <b>un dígito</b> del candado. Aquí quedan guardados, <b>en orden</b>:</p>
+        <div class="digit-slots" id="digit-slots"></div>
+        <div class="blocks-grid" id="blocks-grid"></div>
+        <div style="text-align:center;margin-top:25px;">
+            <button id="btn-open-safe" class="btn-romano hidden">🔓 Ir a la Caja Fuerte Imperial</button>
+        </div>
+        <div class="credit">Juego creado por Cristian con ayuda de la IA | <a href="mailto:c.yustevalero@edu.gva.es">c.yustevalero@edu.gva.es</a></div>
+    </div>
+
+    <!-- PREGUNTAS -->
+    <div id="quiz-screen" class="hidden">
+        <div class="question-box">
+            <div class="progress-bar">
+                <span id="block-title-display">Bloque X</span>
+                <span id="question-counter">Pregunta 1/10</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            <div class="quiz-meta"><span id="quiz-score"></span><span id="streak"></span></div>
+            <div class="question-text" id="question-text">Cargando pregunta...</div>
+            <div class="options-container" id="options-container"></div>
+        </div>
+        <div id="quiz-feedback" class="feedback" aria-live="polite"></div>
+        <button id="next-btn" class="btn-romano hidden">Siguiente desafío ➡️</button>
+        <div><button id="btn-exit-quiz" class="btn-secondary">⬅️ Volver al panel</button></div>
+    </div>
+
+    <!-- CAJA FUERTE -->
+    <div id="safe-screen" class="hidden">
+        <div class="safe-container" id="safe-container">
+            <h2>🔒 Caja Fuerte del Emperador Cristianus I</h2>
+            <div id="safe-locked">
+                <p>Introduce los 6 dígitos que has conseguido. <b>¡El orden importa!</b> La primera cifra es la del Bloque 1, la segunda la del Bloque 2, y así hasta la sexta.</p>
+                <div class="safe-digits">
+                    <input type="text" inputmode="numeric" maxlength="1" class="safe-input" aria-label="Dígito 1, del Bloque 1" autocomplete="off">
+                    <input type="text" inputmode="numeric" maxlength="1" class="safe-input" aria-label="Dígito 2, del Bloque 2" autocomplete="off">
+                    <input type="text" inputmode="numeric" maxlength="1" class="safe-input" aria-label="Dígito 3, del Bloque 3" autocomplete="off">
+                    <input type="text" inputmode="numeric" maxlength="1" class="safe-input" aria-label="Dígito 4, del Bloque 4" autocomplete="off">
+                    <input type="text" inputmode="numeric" maxlength="1" class="safe-input" aria-label="Dígito 5, del Bloque 5" autocomplete="off">
+                    <input type="text" inputmode="numeric" maxlength="1" class="safe-input" aria-label="Dígito 6, del Bloque 6" autocomplete="off">
+                </div>
+                <button id="btn-safe-check" class="btn-romano">Intentar abrir la caja fuerte</button>
+            </div>
+            <div id="safe-opened" class="hidden">
+                <div class="treasure">💰👑🏺</div>
+                <h3 style="color:#7be07f;">¡La caja fuerte se ha abierto!</h3>
+                <p>¡Enhorabuena! Has superado el Escape Room y el tesoro de Cristianus I es tuyo.</p>
+                <button id="btn-diploma" class="btn-romano">🏆 Ver mi diploma</button>
+            </div>
+            <div id="safe-feedback" class="feedback" aria-live="polite"></div>
+        </div>
+        <div style="text-align:center;"><button id="btn-safe-back" class="btn-secondary">⬅️ Volver al panel</button></div>
+    </div>
+
+    <!-- DIPLOMA -->
+    <div id="diploma-screen" class="hidden">
+        <div class="diploma" id="diploma-content"></div>
+        <div class="footer-actions no-print">
+            <button id="btn-print" class="btn-romano">🖨️ Imprimir diploma</button>
+            <button id="btn-diploma-back" class="btn-secondary">⬅️ Volver al panel</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card" id="modal-card"></div></div>
+<div id="confetti" aria-hidden="true"></div>
+
+<!-- ================= LÓGICA DE PREGUNTAS (sin DOM) ================= -->
+<script id="logic">
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+const POS = ['unidades', 'decenas', 'centenas', 'unidades de millar', 'decenas de millar', 'centenas de millar', 'unidades de millón', 'decenas de millón', 'centenas de millón'];
+
+/* ---------- Números en letra ---------- */
+const U = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+const DEC = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+const CEN = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'];
+function below1000(n, apocope) {
+    if (n === 0) return '';
+    if (n === 100) return 'cien';
+    const s = [];
+    const c = Math.floor(n / 100), r = n % 100;
+    if (c) s.push(CEN[c]);
+    if (r) {
+        if (r < 30) {
+            let w = U[r];
+            if (apocope) { if (r === 1) w = 'un'; else if (r === 21) w = 'veintiún'; }
+            s.push(w);
+        } else {
+            const d = Math.floor(r / 10), u = r % 10;
+            let w = DEC[d];
+            if (u) { let uw = U[u]; if (apocope && u === 1) uw = 'un'; w += ' y ' + uw; }
+            s.push(w);
+        }
+    }
+    return s.join(' ');
+}
+function toWords(n) {
+    if (n === 0) return 'cero';
+    const parts = [];
+    const mill = Math.floor(n / 1e6), mil = Math.floor((n % 1e6) / 1000), rest = n % 1000;
+    if (mill) parts.push(mill === 1 ? 'un millón' : below1000(mill, true) + ' millones');
+    if (mil) parts.push(mil === 1 ? 'mil' : below1000(mil, true) + ' mil');
+    if (rest) parts.push(below1000(rest, false));
+    return parts.join(' ');
+}
+
+/* ---------- Números romanos ---------- */
+const RMAP = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+function toRoman(n) { let s = ''; for (const [v, r] of RMAP) { while (n >= v) { s += r; n -= v; } } return s; }
+function romanParts(n) { const p = []; for (const [v, r] of RMAP) { while (n >= v) { p.push([r, v]); n -= v; } } return p; }
+function fromRoman(s) { const val = {I:1,V:5,X:10,L:50,C:100,D:500,M:1000}; let t = 0; for (let i = 0; i < s.length; i++) { const a = val[s[i]], b = val[s[i + 1]] || 0; t += a < b ? -a : a; } return t; }
+function naiveRoman(n) { let s = ''; for (const [v, r] of [[1000,'M'],[500,'D'],[100,'C'],[50,'L'],[10,'X'],[5,'V'],[1,'I']]) { while (n >= v) { s += r; n -= v; } } return s; }
+function sumNaive(s) { const val = {I:1,V:5,X:10,L:50,C:100,D:500,M:1000}; let t = 0; for (const ch of s) t += val[ch]; return t; }
+function isValidRoman(s) { return s.length > 0 && /^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(s); }
+function swapSub(s) { return s.replace(/(IV|IX|XL|XC|CD|CM)/, m => m[1] + m[0]); }
+function rBreak(n) { return `${toRoman(n)} = ${romanParts(n).map(([r, v]) => `${r} (${v})`).join(' + ')} = ${fmt(n)}`; }
+function romanCands(n) {
+    const R = toRoman(n), c = [];
+    const nv = naiveRoman(n); if (nv !== R) c.push(nv);
+    const sw = swapSub(R); if (sw !== R) c.push(sw);
+    return c.concat(shuffle([n + 1, n - 1, n + 5, n - 5, n + 10, n - 10]).filter(x => x > 0 && x <= 3999).map(toRoman));
+}
+const romanFill = n => () => toRoman(Math.max(1, Math.min(3999, n + rnd(-30, 30))));
+
+/* ---------- Utilidades de preguntas ---------- */
+function roundTo(n, k) { const p = 10 ** k; return Math.floor((n + p / 2) / p) * p; }
+
+function buildOptions(correct, candidates, fillFn) {
+    const set = [String(correct)];
+    for (const c of candidates) { const s = String(c); if (!set.includes(s)) set.push(s); if (set.length === 4) break; }
+    let guard = 0;
+    while (set.length < 4 && guard++ < 60) { const s = String(fillFn()); if (!set.includes(s)) set.push(s); }
+    return set;
+}
+function mcQ(text, correct, candidates, fillFn, explanation) {
+    const opts = shuffle(buildOptions(correct, candidates, fillFn));
+    return { type: 'mc', text, options: opts, answer: opts.indexOf(String(correct)), explanation };
+}
+function tfQ(text, isTrue, explanation) {
+    return { type: 'mc', text, options: ['Verdadero', 'Falso'], answer: isTrue ? 0 : 1, explanation };
+}
+function numDistractors(n) {
+    const s = String(n), g1 = [], g2 = [], g3 = [];
+    const zi = s.indexOf('0', 1);
+    if (zi > 0) g1.push(Number(s.slice(0, zi) + s.slice(zi + 1)));
+    g1.push(Number(s + '0'));
+    for (let i = 0; i < s.length - 1; i++) {
+        if (s[i] !== s[i + 1]) { const t = s.split(''); [t[i], t[i + 1]] = [t[i + 1], t[i]]; if (t[0] !== '0') g2.push(Number(t.join(''))); }
+    }
+    for (let i = 0; i < s.length; i++) {
+        const d = +s[i];
+        for (const dd of [d + 1, d - 1]) { if (dd >= 0 && dd <= 9 && !(i === 0 && dd === 0)) g3.push(Number(s.slice(0, i) + dd + s.slice(i + 1))); }
+    }
+    const out = [], used = new Set([n]);
+    const take = g => { const c = shuffle(g).filter(x => x > 0 && !used.has(x)); if (c.length) { out.push(c[0]); used.add(c[0]); } };
+    take(g1); take(g2); take(g3);
+    return out.concat(shuffle([...g1, ...g2, ...g3]).filter(x => x > 0 && !used.has(x)));
+}
+function groupExpl(n) {
+    const mill = Math.floor(n / 1e6), mil = Math.floor((n % 1e6) / 1000), r = n % 1000, p = [];
+    if (mill) p.push(`${mill} ${mill === 1 ? 'millón' : 'millones'}`);
+    if (mil) p.push(`${mil} mil`);
+    if (r) p.push(`${r} unidades`);
+    return `Lo leemos por grupos: ${fmt(n)} = ${p.join(' + ')}.`;
+}
+function whyBigger(big, small) {
+    const sb = String(big), ss = String(small);
+    if (sb.length !== ss.length) return `${fmt(big)} tiene más cifras que ${fmt(small)}, así que es mayor.`;
+    for (let i = 0; i < sb.length; i++) {
+        if (sb[i] !== ss[i]) return `Comparamos de izquierda a derecha. La primera cifra distinta está en las ${POS[sb.length - 1 - i]}: ${sb[i]} es mayor que ${ss[i]}, por eso ${fmt(big)} es mayor que ${fmt(small)}.`;
+    }
+    return '';
+}
+
+const CTX_N = [
+    'Un general romano contó <b>{n}</b> soldados.',
+    'En el mercado del foro se pagaron <b>{n}</b> sestercios.',
+    'Un acueducto llevó <b>{n}</b> litros de agua a la ciudad.',
+    'En el circo se vendieron <b>{n}</b> entradas.'
+];
+const CTX_R = [
+    'En una lápida romana se lee <b>{R}</b>.',
+    'Un legionario lleva grabado en su escudo <b>{R}</b>.',
+    'Sobre la puerta de las termas hay escrito <b>{R}</b>.',
+    'Un escriba anota en su tablilla <b>{R}</b>.'
+];
+
+/* ---------- Bloque 1: Lectura y escritura ---------- */
+function genBig(d) {
+    if (d === 1) return rnd(0, 4) * 1e6 + rnd(1, 9) * 1e5 + (rnd(0, 1) ? rnd(0, 9) * 1e4 : 0) + (rnd(0, 1) ? rnd(0, 9) * 1e3 : 0);
+    if (d === 2) return rnd(1, 9) * 1e6 + rnd(0, 999) * 1e3 + rnd(0, 9) * 100;
+    return rnd(1, 99) * 1e6 + rnd(0, 999) * 1e3 + rnd(0, 999);
+}
+function qB1(d) {
+    const n = genBig(d), words = toWords(n), t = pick(['cifras', 'letras', 'input']), ex = groupExpl(n);
+    if (t === 'cifras') return mcQ(`¿Cómo se escribe con cifras el número <b>«${words}»</b>?`, fmt(n), numDistractors(n).map(fmt), () => fmt(n + rnd(1, 9) * 10 ** rnd(1, 4)), ex);
+    if (t === 'letras') return mcQ(`¿Cómo se lee el número <b>${fmt(n)}</b>?`, words, numDistractors(n).map(toWords), () => toWords(n + rnd(1, 9) * 10 ** rnd(1, 4)), ex);
+    return { type: 'input', norm: 'num', text: `Escribe con cifras el número <b>«${words}»</b>:`, answer: String(n), display: fmt(n), explanation: ex, placeholder: 'Solo cifras' };
+}
+
+/* ---------- Bloque 2: Valor de posición y ordenación ---------- */
+function qB2(d) {
+    const t = pick(['valor', 'valor', 'posicion', 'mayor', 'orden']);
+    const nd = d === 1 ? rnd(5, 6) : d === 2 ? rnd(6, 7) : rnd(7, 8);
+    if (t === 'mayor' || t === 'orden') {
+        const pre = rnd(10 ** (nd - 4), 10 ** (nd - 3) - 1);
+        const sufs = shuffle(Array.from({ length: 1000 }, (_, i) => i)).slice(0, 4);
+        const nums = sufs.map(s => pre * 1000 + s);
+        if (t === 'mayor') {
+            const big = Math.random() < 0.5, sorted = nums.slice().sort((a, b) => a - b);
+            const best = big ? sorted[3] : sorted[0], other = big ? sorted[2] : sorted[1];
+            const why = big ? whyBigger(best, other) : whyBigger(other, best);
+            return mcQ(`¿Cuál es el número <b>${big ? 'mayor' : 'menor'}</b>?`, fmt(best), nums.filter(x => x !== best).map(fmt), () => fmt(pre * 1000 + rnd(0, 999)),
+                `El ${big ? 'mayor' : 'menor'} es ${fmt(best)}. ${why}`);
+        }
+        const s = nums.slice(0, 3).sort((a, b) => a - b), asc = Math.random() < 0.5;
+        const perms = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+        const good = asc ? [0,1,2] : [2,1,0];
+        const str = p => p.map(i => fmt(s[i])).join('; ');
+        const cands = shuffle(perms.filter(p => p.join() !== good.join())).map(str);
+        return mcQ(`¿Qué lista está ordenada de <b>${asc ? 'menor a mayor' : 'mayor a menor'}</b>?`, str(good), cands, () => str(shuffle([0,1,2])),
+            `De menor a mayor: ${s.map(fmt).join(' < ')}.${asc ? '' : ' De mayor a menor se lee al revés.'}`);
+    }
+    const digits = shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0, nd);
+    if (digits[0] === 0) [digits[0], digits[1]] = [digits[1], digits[0]];
+    const n = Number(digits.join(''));
+    if (t === 'valor') {
+        const idxs = digits.map((x, i) => i).filter(i => digits[i] !== 0), i = pick(idxs), dg = digits[i], pos = nd - 1 - i, value = dg * 10 ** pos;
+        const cands = [dg * 10 ** (pos + 1), pos > 0 ? dg * 10 ** (pos - 1) : null, pos > 0 ? dg : null, dg * 10 ** (pos + 2), pos > 1 ? dg * 10 ** (pos - 2) : null].filter(x => x && x !== value);
+        return mcQ(`En el número <b>${fmt(n)}</b>, ¿cuál es el valor de la cifra <b>${dg}</b>?`, fmt(value), cands.map(fmt), () => fmt(dg * 10 ** rnd(0, 7)),
+            `La cifra ${dg} está en el lugar de las ${POS[pos]}, así que vale ${fmt(value)}.`);
+    }
+    const pos = rnd(0, nd - 1), dg = digits[nd - 1 - pos];
+    return mcQ(`En el número <b>${fmt(n)}</b>, ¿qué cifra ocupa el lugar de las <b>${POS[pos]}</b>?`, String(dg), digits.filter(x => x !== dg).map(String), () => rnd(0, 9),
+        `Contamos desde la derecha: unidades, decenas, centenas, unidades de millar… En el lugar de las ${POS[pos]} está la cifra ${dg}.`);
+}
+
+/* ---------- Bloque 3: Aproximación y redondeo ---------- */
+const ORDERS = [{k:1,n:'la decena'},{k:2,n:'la centena'},{k:3,n:'la unidad de millar'},{k:4,n:'la decena de millar'},{k:5,n:'la centena de millar'},{k:6,n:'la unidad de millón'}];
+function qB3(d) {
+    const pool = d === 1 ? [1, 2, 3] : d === 2 ? [2, 3, 4] : [3, 4, 5, 6];
+    const kPick = pick(pool), o = ORDERS.find(x => x.k === kPick), k = o.k, p = 10 ** k;
+    let n = rnd(10 ** (k + 1), 10 ** (k + 3) - 1); if (n % p === 0) n += 3;
+    const r = roundTo(n, k), f = Math.floor(n / p) * p, wrongDir = r === f ? f + p : f;
+    const dig = Math.floor(n / 10 ** (k - 1)) % 10;
+    const ex = `Miramos la cifra de las ${POS[k - 1]}: es ${dig}. ${dig >= 5 ? 'Como es 5 o más, sumamos 1 a la cifra anterior y ponemos ceros.' : 'Como es menor que 5, la cifra anterior no cambia y ponemos ceros.'} Resultado: ${fmt(r)}.`;
+    const ctx = pick(CTX_N).replace('{n}', fmt(n));
+    const text = `${ctx} Aproxima ese número a <b>${o.n}</b>.`;
+    if (Math.random() < 0.3) return { type: 'input', norm: 'num', text: text + ' Escribe el resultado:', answer: String(r), display: fmt(r), explanation: ex, placeholder: 'Solo cifras' };
+    const cands = [wrongDir, roundTo(n, k + 1), k > 1 ? roundTo(n, k - 1) : null, r + p, r - p].filter(x => x != null && x > 0);
+    return mcQ(text, fmt(r), cands.map(fmt), () => fmt(r + rnd(-3, 3) * p), ex);
+}
+
+/* ---------- Bloque 4: Números romanos (I): leer ---------- */
+function maxFor(d) { return d === 1 ? 99 : d === 2 ? 1500 : 3999; }
+const INVALID = [
+    { s: 'IIII', min: 1, why: 'la I no se repite más de 3 veces: el 4 se escribe IV.' },
+    { s: 'VV', min: 1, why: 'V, L y D nunca se repiten: el 10 se escribe X.' },
+    { s: 'VX', min: 1, why: 'la V nunca se resta.' },
+    { s: 'IC', min: 1, why: 'la I solo puede restar a V y X: el 99 se escribe XCIX.' },
+    { s: 'IL', min: 1, why: 'la I solo puede restar a V y X: el 49 se escribe XLIX.' },
+    { s: 'XXXX', min: 1, why: 'la X no se repite más de 3 veces: el 40 se escribe XL.' },
+    { s: 'IIX', min: 1, why: 'solo se resta una letra: el 8 se escribe VIII.' },
+    { s: 'XM', min: 2, why: 'la X solo puede restar a L y C: el 990 se escribe CMXC.' },
+    { s: 'DD', min: 2, why: 'D, L y V nunca se repiten: el 1.000 se escribe M.' },
+    { s: 'MMMM', min: 3, why: 'la M no se repite más de 3 veces: el sistema llega hasta 3.999.' }
+];
+function wrongNum(n) {
+    const c = [sumNaive(toRoman(n)), n + 10, n - 10, n + 1, n - 1].filter(x => x > 0 && x !== n);
+    return c[0] !== sumNaive(toRoman(n)) ? pick(c) : (Math.random() < 0.6 ? c[0] : pick(c));
+}
+function qB4(d) {
+    const mx = maxFor(d), t = pick(['lee', 'lee', 'incorrecto', 'tf']);
+    if (t === 'lee') {
+        const n = rnd(1, mx), R = toRoman(n), naive = sumNaive(R), c = [];
+        if (naive !== n) c.push(naive);
+        c.push(...shuffle([n + 10, n - 10, n + 1, n - 1, n + 5, n - 5, n + 100, n - 100]).filter(x => x > 0));
+        return mcQ(`${pick(CTX_R).replace('{R}', R)} ¿Qué número es?`, fmt(n), c.map(fmt), () => fmt(Math.max(1, n + rnd(-30, 30))), rBreak(n));
+    }
+    if (t === 'incorrecto') {
+        const inv = pick(INVALID.filter(x => x.min <= d));
+        const valids = []; let guard = 0;
+        while (valids.length < 3 && guard++ < 50) { const R = toRoman(rnd(4, mx)); if (!valids.includes(R)) valids.push(R); }
+        const opts = shuffle([...valids, inv.s]);
+        return { type: 'mc', text: '¿Cuál de estos números romanos está <b>mal escrito</b>?', options: opts, answer: opts.indexOf(inv.s), explanation: `<b>${inv.s}</b> no existe: ${inv.why}` };
+    }
+    const n = rnd(1, mx), isTrue = Math.random() < 0.5, shown = isTrue ? n : wrongNum(n);
+    return tfQ(`¿Verdadero o falso? <b>${toRoman(n)}</b> es el número <b>${fmt(shown)}</b>.`, isTrue, rBreak(n));
+}
+
+/* ---------- Bloque 5: Comparación de números ---------- */
+function pairNums(d) {
+    const digs = d === 1 ? rnd(6, 7) : d === 2 ? 7 : rnd(7, 8);
+    const a = rnd(10 ** (digs - 1), 10 ** digs - 1);
+    let b;
+    if (d === 1) { b = Math.random() < 0.35 ? rnd(10 ** (digs - 2), 10 ** (digs - 1) - 1) : rnd(10 ** (digs - 1), 10 ** digs - 1); }
+    else {
+        const s = String(a).split(''), keep = d === 2 ? rnd(2, 3) : digs - rnd(1, 2);
+        for (let i = keep; i < digs; i++) s[i] = String(rnd(0, 9));
+        b = Number(s.join(''));
+    }
+    return [a, b];
+}
+function distinctPair(d) { let p, g = 0; do { p = pairNums(d); } while (p[0] === p[1] && g++ < 30); if (p[0] === p[1]) p[1] += 1; return p; }
+function list4(d) {
+    if (d === 1) { const s = new Set(); while (s.size < 4) s.add(rnd(100000, 6999999)); return [...s]; }
+    const nd = d === 2 ? 7 : 8, pre = rnd(10 ** (nd - 4), 10 ** (nd - 3) - 1);
+    return shuffle(Array.from({ length: 1000 }, (_, i) => i)).slice(0, 4).map(s => pre * 1000 + s);
+}
+function qB5(d) {
+    const t = pick(['signo', 'signo', 'mayor', 'menor', 'correcta']);
+    if (t === 'signo') {
+        if (Math.random() < 0.2) {
+            const n = rnd(1, 7) * 1e5 + rnd(0, 9) * 1e4 + rnd(1, 9) * 1e6;
+            return { type: 'mc', text: `Indica el signo correcto: <b>${fmt(n)}</b> ____ <b>${toWords(n)}</b>`, options: ['<', '=', '>'], answer: 1, explanation: `Las dos escrituras representan el mismo número: ${fmt(n)}.` };
+        }
+        const [a, b] = distinctPair(d), sym = a > b ? '>' : '<';
+        return { type: 'mc', text: `Indica el signo correcto: <b>${fmt(a)}</b> ____ <b>${fmt(b)}</b>`, options: ['<', '=', '>'], answer: ['<', '=', '>'].indexOf(sym), explanation: a > b ? whyBigger(a, b) : whyBigger(b, a) };
+    }
+    if (t === 'mayor' || t === 'menor') {
+        const nums = list4(d), sorted = nums.slice().sort((x, y) => x - y), big = t === 'mayor';
+        const best = big ? sorted[3] : sorted[0], other = big ? sorted[2] : sorted[1];
+        return mcQ(`¿Cuál de estos números es el <b>${big ? 'mayor' : 'menor'}</b>?`, fmt(best), nums.filter(x => x !== best).map(fmt), () => fmt(rnd(100000, 8999999)),
+            `El ${big ? 'mayor' : 'menor'} es ${fmt(best)}. ${big ? whyBigger(best, other) : whyBigger(other, best)}`);
+    }
+    const stmts = [], seen = new Set();
+    let trueIdx = -1, g = 0;
+    const order = shuffle([0, 1, 2, 3]);
+    while (stmts.length < 4 && g++ < 40) {
+        const [a, b] = distinctPair(d), key = a + '|' + b;
+        if (seen.has(key)) continue; seen.add(key);
+        const i = stmts.length, makeTrue = order[i] === 0, real = a > b ? '>' : '<', sym = makeTrue ? real : (real === '>' ? '<' : '>');
+        stmts.push({ text: `${fmt(a)} ${sym} ${fmt(b)}`, a, b });
+        if (makeTrue) trueIdx = i;
+    }
+    const why = stmts[trueIdx].a > stmts[trueIdx].b ? whyBigger(stmts[trueIdx].a, stmts[trueIdx].b) : whyBigger(stmts[trueIdx].b, stmts[trueIdx].a);
+    return { type: 'mc', text: '¿Cuál de estas comparaciones es <b>correcta</b>?', options: stmts.map(s => s.text), answer: trueIdx, explanation: why };
+}
+
+/* ---------- Bloque 6: Números romanos (II): escribir ---------- */
+function qB6(d) {
+    const mx = maxFor(d), t = pick(['escribe', 'escribe', 'input', 'contexto', 'suma', 'suma', 'tf']);
+    if (t === 'escribe') {
+        const n = rnd(1, mx);
+        return mcQ(`¿Cómo se escribe el número <b>${fmt(n)}</b> en números romanos?`, toRoman(n), romanCands(n), romanFill(n), rBreak(n));
+    }
+    if (t === 'input') {
+        const n = rnd(1, mx), R = toRoman(n);
+        return { type: 'input', norm: 'roman', text: `Escribe en números romanos el número <b>${fmt(n)}</b>:`, answer: R, display: R, explanation: rBreak(n), placeholder: 'Letras romanas' };
+    }
+    if (t === 'contexto') {
+        const kinds = [{ t: 'el siglo', lo: 1, hi: 21, plain: true }, { t: 'el capítulo', lo: 1, hi: 40, plain: true }];
+        if (d >= 2) kinds.push({ t: 'el año', lo: 100, hi: Math.min(mx, 2025), plain: true });
+        const kd = pick(kinds), n = rnd(kd.lo, kd.hi);
+        return mcQ(`¿Cómo se escribe en números romanos <b>${kd.t} ${n}</b>?`, toRoman(n), romanCands(n), romanFill(n), rBreak(n));
+    }
+    if (t === 'suma') {
+        const lim = d === 3 ? 1500 : mx, a = rnd(1, Math.max(1, Math.floor(lim / 2))), b = rnd(1, Math.max(1, Math.min(lim - a, d === 1 ? 49 : lim - a))), s = a + b;
+        return mcQ(`Un escriba suma <b>${toRoman(a)} + ${toRoman(b)}</b>. ¿Qué resultado obtiene, escrito en números romanos?`, toRoman(s), romanCands(s), romanFill(s), `${toRoman(a)} + ${toRoman(b)} = ${a} + ${b} = ${s}. ${rBreak(s)}.`);
+    }
+    const n = rnd(1, mx), R = toRoman(n), isTrue = Math.random() < 0.5, shownR = isTrue ? R : romanCands(n)[0];
+    return tfQ(`¿Verdadero o falso? El número <b>${fmt(n)}</b> se escribe <b>${shownR}</b> en números romanos.`, isTrue, rBreak(n));
+}
+
+const GENERATORS = [qB1, qB2, qB3, qB4, qB5, qB6];
+function makeQuestion(b, d) { return GENERATORS[b](d); }
+</script>
+
+<!-- ================= INTERFAZ ================= -->
+<script id="ui">
+(function () {
+    const BLOCKS = [
+        { name: 'Bloque 1: Lectura y Escritura de Números Grandes', icon: '📜', clue: 'En el Foro, los escribas dejaron una tablilla: «Quien sabe leer los números grandes rompe el primer sello del emperador.»' },
+        { name: 'Bloque 2: Valor de Posición y Ordenación', icon: '🏺', clue: 'Bajo el mosaico del atrio aparece un grabado: «Cada cifra ocupa su lugar, como cada legionario en su centuria.»' },
+        { name: 'Bloque 3: Aproximación y Redondeo', icon: '🌉', clue: 'En el acueducto, un mensajero te entrega un papiro: «El sabio no necesita contarlo todo: sabe aproximar.»' },
+        { name: 'Bloque 4: Números Romanos (I)', icon: '🏛️', clue: 'En las termas encuentras una moneda con una inscripción: «Las letras del pasado esconden los números.»' },
+        { name: 'Bloque 5: Comparación de Números', icon: '⚖️', clue: 'En el Coliseo, el gladiador Maximus Numerus te susurra: «El mayor no siempre es el que parece más grande.»' },
+        { name: 'Bloque 6: Números Romanos (II)', icon: '👑', clue: 'Ante la puerta del tesoro, el emperador deja su último mensaje: «Solo quien domina las letras de Roma abrirá mi caja.»' }
+    ];
+    const RANKS = [
+        { n: 'Recluta', i: '🪖', t: 0 }, { n: 'Legionario', i: '🛡️', t: 0.15 }, { n: 'Optio', i: '⚔️', t: 0.35 },
+        { n: 'Centurión', i: '🏹', t: 0.55 }, { n: 'Tribuno', i: '🦅', t: 0.75 }, { n: 'Legado', i: '🏛️', t: 0.9 }, { n: 'Cónsul', i: '👑', t: 1.05 }
+    ];
+    const KEY_S = 'escapeCristianus_estado_v2', KEY_C = 'escapeCristianus_config_v2';
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function defCfg() { return { code: '', qCount: 10, difficulty: 2, pin: '1234' }; }
+    function newState() {
+        return { name: '', done: BLOCKS.map(() => false), digits: BLOCKS.map(() => rnd(1, 9)), stats: BLOCKS.map(() => ({ ok: 0, bad: 0 })), points: 0, streak: 0, best: 0, safeOpen: false };
+    }
+    function load(key, def) { return def; }
+    function save(key, v) {}
+
+    let cfg = load(KEY_C, defCfg());
+    if (![5, 10, 15].includes(cfg.qCount)) cfg.qCount = 10;
+    if (![1, 2, 3].includes(cfg.difficulty)) cfg.difficulty = 2;
+    if (typeof cfg.code !== 'string' || !/^\d{6}$/.test(cfg.code)) cfg.code = '';
+    if (!cfg.pin) cfg.pin = '1234';
+    try {
+        const p = new URLSearchParams(location.search);
+        if (/^\d{6}$/.test(p.get('code') || '')) cfg.code = p.get('code');
+        if (['5', '10', '15'].includes(p.get('q'))) cfg.qCount = +p.get('q');
+        if (['1', '2', '3'].includes(p.get('d'))) cfg.difficulty = +p.get('d');
+        save(KEY_C, cfg);
+    } catch (e) {}
+
+    let st = load(KEY_S, newState());
+    if (!Array.isArray(st.done) || st.done.length !== 6 || !Array.isArray(st.stats) || st.stats.length !== 6 || !Array.isArray(st.digits) || st.digits.length !== 6) st = newState();
+
+    const digit = i => cfg.code ? Number(cfg.code[i]) : st.digits[i];
+    const code = () => BLOCKS.map((_, i) => digit(i)).join('');
+    const maxPoints = () => 6 * cfg.qCount * 10;
+    function rankFor(points) { const r = points / maxPoints(); let cur = RANKS[0]; for (const k of RANKS) if (r >= k.t) cur = k; return cur; }
+
+    let cur = { b: 0, i: 0, q: null, answered: false, slotFailed: false, retry: false, seen: new Set() };
+    let lastFocus = null;
+
+    function showScreen(id) {
+        ['welcome', 'dashboard', 'quiz', 'safe', 'diploma'].forEach(s => $(s + '-screen').classList.toggle('hidden', s !== id));
+        window.scrollTo(0, 0);
+    }
+
+    /* ---------- Modal ---------- */
+    function openModal(html, focusSel) {
+        lastFocus = document.activeElement;
+        $('modal-card').innerHTML = html;
+        $('modal').classList.remove('hidden');
+        const f = $('modal-card').querySelector(focusSel || 'button,input');
+        if (f) f.focus();
+    }
+    function closeModal() {
+        $('modal').classList.add('hidden'); $('modal-card').innerHTML = '';
+        if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    }
+
+    /* ---------- Panel ---------- */
+    function renderDashboard() {
+        const r = rankFor(st.points);
+        $('player-bar').innerHTML = `<span>${r.i} ${r.n}</span><span>⭐ ${st.points} puntos</span>`;
+        $('digit-slots').innerHTML = BLOCKS.map((b, i) =>
+            `<div class="slot ${st.done[i] ? 'got' : ''}" role="img" aria-label="Dígito del bloque ${i + 1}: ${st.done[i] ? digit(i) : 'bloqueado'}"><small>Bloque ${i + 1}</small><span>${st.done[i] ? digit(i) : '🔒'}</span></div>`).join('');
+        $('blocks-grid').innerHTML = BLOCKS.map((b, i) =>
+            `<button class="block-card ${st.done[i] ? 'completed' : ''}" data-b="${i}" ${st.done[i] ? 'disabled' : ''}><h3>${b.icon} ${b.name}</h3><p>${st.done[i] ? '✅ ¡Superado! Dígito: <b>' + digit(i) + '</b>' : '🔒 Pendiente (' + cfg.qCount + ' preguntas)'}</p></button>`).join('');
+        const all = st.done.every(Boolean), btn = $('btn-open-safe');
+        btn.classList.toggle('hidden', !all);
+        btn.textContent = st.safeOpen ? '🏆 Ver caja abierta y diploma' : '🔓 Ir a la Caja Fuerte Imperial';
+    }
+
+    /* ---------- Quiz ---------- */
+    function makeUnique() {
+        let q, g = 0;
+        do { q = makeQuestion(cur.b, cfg.difficulty); } while (cur.seen.has(q.text) && g++ < 15);
+        cur.seen.add(q.text);
+        return q;
+    }
+    function startBlock(b) {
+        cur = { b, i: 0, q: null, answered: false, slotFailed: false, retry: false, seen: new Set() };
+        cur.q = makeUnique();
+        $('block-title-display').textContent = BLOCKS[b].icon + ' ' + BLOCKS[b].name;
+        showScreen('quiz');
+        renderQuestion();
+    }
+    function renderQuestion() {
+        const q = cur.q; cur.answered = false;
+        $('question-counter').textContent = `Pregunta ${cur.i + 1}/${cfg.qCount}`;
+        $('progress-fill').style.width = (cur.i / cfg.qCount * 100) + '%';
+        $('quiz-score').textContent = `⭐ ${st.points} puntos`;
+        $('streak').textContent = st.streak >= 2 ? `🔥 Racha: ${st.streak}` : '';
+        $('question-text').innerHTML = q.text;
+        const box = $('options-container'); box.innerHTML = '';
+        if (q.type === 'input') {
+            box.innerHTML = `<div class="input-row"><input id="answer-input" type="text" autocomplete="off" autocapitalize="characters" inputmode="${q.norm === 'num' ? 'numeric' : 'text'}" aria-label="Tu respuesta" placeholder="${esc(q.placeholder || '')}"><button class="btn-romano" id="check-btn">Comprobar</button></div>`;
+            const inp = $('answer-input');
+            $('check-btn').addEventListener('click', submitInput);
+            inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitInput(); });
+            inp.focus();
+        } else {
+            q.options.forEach((o, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="num">${idx + 1}.</span> `;
+                btn.appendChild(document.createTextNode(o));
+                btn.addEventListener('click', () => selectOption(idx));
+                box.appendChild(btn);
+            });
+        }
+        $('quiz-feedback').innerHTML = '';
+        $('next-btn').classList.add('hidden');
+    }
+    function selectOption(idx) {
+        if (cur.answered) return;
+        const q = cur.q, btns = [...document.querySelectorAll('.option-btn')];
+        btns.forEach(b => b.disabled = true);
+        const ok = idx === q.answer;
+        btns[idx].classList.add(ok ? 'good' : 'bad');
+        btns[q.answer].classList.add('good');
+        resolve(ok, q.options[q.answer]);
+    }
+    function submitInput() {
+        if (cur.answered) return;
+        const q = cur.q, inp = $('answer-input');
+        let raw = inp.value;
+        raw = q.norm === 'num' ? raw.replace(/\D/g, '') : raw.toUpperCase().replace(/\s/g, '');
+        if (!raw) { $('quiz-feedback').innerHTML = '<span class="error">Escribe tu respuesta antes de comprobar.</span>'; inp.focus(); return; }
+        const ok = raw === q.answer;
+        inp.disabled = true; $('check-btn').disabled = true;
+        inp.classList.add(ok ? 'good' : 'bad');
+        resolve(ok, q.display);
+    }
+    function resolve(ok, correctText) {
+        const q = cur.q, s = st.stats[cur.b];
+        cur.answered = true;
+        let html, label = 'Siguiente desafío ➡️';
+        if (ok) {
+            if (!cur.slotFailed) {
+                s.ok++; st.points += 10; st.streak++; st.best = Math.max(st.best, st.streak);
+                let bonus = '';
+                if (st.streak % 3 === 0) { st.points += 5; bonus = ` 🔥 ¡Racha de ${st.streak}! +5 puntos extra.`; }
+                html = `<span class="success">¡Correcto, legionario! +10 puntos.${bonus}</span>`;
+            } else {
+                html = '<span class="success">¡Correcto! Esta vez no suma puntos, pero ya lo has entendido.</span>';
+            }
+            html += `<div class="explain">💡 ${q.explanation}</div>`;
+            cur.retry = false;
+        } else {
+            s.bad++; st.streak = 0; cur.slotFailed = true; cur.retry = true;
+            html = `<span class="error">¡Incorrecto!</span> La respuesta correcta era <b>${esc(correctText)}</b>.<div class="explain">💡 ${q.explanation}</div><div>El oráculo ha preparado una pregunta nueva, con otras cifras, para que lo intentes otra vez.</div>`;
+            cur.q = makeUnique();
+            label = 'Probar la nueva pregunta ➡️';
+        }
+        save(KEY_S, st);
+        $('quiz-feedback').innerHTML = html;
+        $('quiz-score').textContent = `⭐ ${st.points} puntos`;
+        $('streak').textContent = st.streak >= 2 ? `🔥 Racha: ${st.streak}` : '';
+        const nb = $('next-btn'); nb.textContent = label; nb.classList.remove('hidden'); nb.focus();
+    }
+    function nextQuestion() {
+        if (cur.retry) { cur.retry = false; renderQuestion(); return; }
+        cur.i++; cur.slotFailed = false;
+        if (cur.i >= cfg.qCount) { finishBlock(); return; }
+        cur.q = makeUnique(); renderQuestion();
+    }
+    function finishBlock() {
+        const b = cur.b;
+        st.done[b] = true; save(KEY_S, st);
+        renderDashboard(); showScreen('dashboard');
+        const all = st.done.every(Boolean);
+        openModal(`<h2>🎉 ¡Bloque superado!</h2><p class="clue">${BLOCKS[b].clue}</p><p style="text-align:center;margin:6px 0 0;">Dígito del candado ${b + 1}:</p><div class="big-digit">${digit(b)}</div><p style="text-align:center;font-size:14px;">Queda guardado en tu panel.${all ? ' <b>¡Ya tienes los 6 dígitos! Ve a la caja fuerte.</b>' : ''}</p><div style="text-align:center;"><button class="btn-romano" id="modal-ok">Continuar</button></div>`, '#modal-ok');
+        $('modal-ok').addEventListener('click', closeModal);
+    }
+
+    /* ---------- Caja fuerte ---------- */
+    let safeFails = 0;
+    function safeInputs() { return [...document.querySelectorAll('.safe-input')]; }
+    function renderSafe() {
+        safeInputs().forEach(i => i.value = '');
+        $('safe-feedback').innerHTML = ''; $('safe-feedback').className = 'feedback';
+        $('safe-locked').classList.toggle('hidden', st.safeOpen);
+        $('safe-opened').classList.toggle('hidden', !st.safeOpen);
+        showScreen('safe');
+        if (!st.safeOpen) safeInputs()[0].focus();
+    }
+    function checkSafe() {
+        const entered = safeInputs().map(i => i.value).join(''), fb = $('safe-feedback');
+        if (entered.length < 6) { fb.className = 'feedback error'; fb.textContent = 'Introduce los 6 dígitos.'; return; }
+        if (entered === code()) {
+            st.safeOpen = true; save(KEY_S, st);
+            fb.innerHTML = ''; fb.className = 'feedback';
+            $('safe-locked').classList.add('hidden'); $('safe-opened').classList.remove('hidden');
+            $('btn-diploma').focus();
+            confetti();
+        } else {
+            safeFails++;
+            fb.className = 'feedback error';
+            fb.textContent = '❌ Combinación incorrecta. Mira tu panel: cada dígito va en el orden de su bloque.' + (safeFails >= 3 ? ' Pista: vuelve al panel y copia los dígitos de izquierda a derecha.' : '');
+            const c = $('safe-container'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+        }
+    }
+    function confetti() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const box = $('confetti'), em = ['🎉', '👑', '🏺', '⭐', '🪙'];
+        for (let i = 0; i < 40; i++) {
+            const s = document.createElement('span');
+            s.textContent = pick(em); s.style.left = rnd(0, 98) + '%';
+            s.style.animationDuration = (2 + Math.random() * 3) + 's'; s.style.animationDelay = (Math.random() * 1.5) + 's';
+            box.appendChild(s);
+        }
+        setTimeout(() => { box.innerHTML = ''; }, 6500);
+    }
+
+    /* ---------- Estadísticas, diploma y profesor ---------- */
+    function statsTable() {
+        const rows = BLOCKS.map((b, i) => {
+            const s = st.stats[i], tot = s.ok + s.bad, pct = tot ? Math.round(s.ok / tot * 100) + '%' : '—';
+            return `<tr><td>${b.icon} Bloque ${i + 1}</td><td>${s.ok}</td><td>${s.bad}</td><td>${pct}${tot && s.bad > s.ok ? ' ⚠️' : ''}</td></tr>`;
+        }).join('');
+        return `<table class="stats"><tr><th>Bloque</th><th>A la primera</th><th>Fallos</th><th>Acierto</th></tr>${rows}</table>`;
+    }
+    function renderDiploma() {
+        const r = rankFor(st.points), date = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+        $('diploma-content').innerHTML = `<div style="font-size:48px;">🏛️</div><h2>Diploma Imperial</h2><p>El emperador Cristianus I otorga este diploma</p><div class="name">al noble discente</div><p>por abrir la caja fuerte superando las 6 pruebas matemáticas del Imperio Romano.</p><p style="font-size:22px;margin:10px 0;">${r.i} Rango: <b>${r.n}</b> · ⭐ ${st.points} puntos · 🔥 Mejor racha: ${st.best}</p>${statsTable()}<p style="font-size:13px;color:#665;">5º de Primaria · ${date}</p>`;
+        showScreen('diploma');
+    }
+    
+
+    /* ---------- Eventos ---------- */
+    $('btn-start').addEventListener('click', () => {
+        renderDashboard(); showScreen('dashboard');
+    });
+    $('blocks-grid').addEventListener('click', e => { const b = e.target.closest('button[data-b]'); if (b && !b.disabled) startBlock(+b.dataset.b); });
+    $('next-btn').addEventListener('click', nextQuestion);
+    $('btn-exit-quiz').addEventListener('click', () => {
+        if (!confirm('Si sales, empezarás este bloque desde la primera pregunta. ¿Salir?')) return;
+        renderDashboard(); showScreen('dashboard');
+    });
+    $('btn-open-safe').addEventListener('click', () => { safeFails = 0; renderSafe(); });
+    $('btn-safe-check').addEventListener('click', checkSafe);
+    $('btn-safe-back').addEventListener('click', () => { renderDashboard(); showScreen('dashboard'); });
+    $('btn-diploma').addEventListener('click', renderDiploma);
+    $('btn-diploma-back').addEventListener('click', () => { renderDashboard(); showScreen('dashboard'); });
+    $('btn-print').addEventListener('click', () => window.print());
+    $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !$('modal').classList.contains('hidden')) { closeModal(); return; }
+        if (!$('quiz-screen').classList.contains('hidden') && !cur.answered && cur.q && cur.q.type === 'mc' && /^[1-9]$/.test(e.key) && e.target.tagName !== 'INPUT') {
+            const btn = document.querySelectorAll('.option-btn')[+e.key - 1];
+            if (btn) btn.click();
+        }
+    });
+    safeInputs().forEach((inp, i, all) => {
+        inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(-1); if (inp.value && i < 5) all[i + 1].focus(); });
+        inp.addEventListener('keydown', e => {
+            if (e.key === 'Backspace' && !inp.value && i > 0) { all[i - 1].focus(); all[i - 1].value = ''; }
+            else if (e.key === 'ArrowLeft' && i > 0) all[i - 1].focus();
+            else if (e.key === 'ArrowRight' && i < 5) all[i + 1].focus();
+            else if (e.key === 'Enter') checkSafe();
+        });
+        inp.addEventListener('paste', e => {
+            const t = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '').slice(0, 6);
+            if (t) { e.preventDefault(); t.split('').forEach((c, k) => { all[k].value = c; }); all[Math.min(t.length, 5)].focus(); }
+        });
+    });
+
+    /* ---------- Inicio ---------- */
+    showScreen('welcome');
+})();
+</script>
+</body>
+</html>
