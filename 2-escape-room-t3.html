@@ -1,0 +1,392 @@
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape room · Repaso Tema 3 · Repasalandia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#0d1b2a;color:#e8eef5;min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,#1b263b,#415a77);color:#fff;padding:12px 16px;text-align:center;border-bottom:3px solid #00f5d4}
+header small{display:block;opacity:.85}
+main{flex:1;width:100%;max-width:860px;margin:0 auto;padding:14px}
+.card{background:#1b263b;border:2px solid #415a77;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+h1{margin:0 0 8px;font-size:clamp(1.6rem,5vw,2.4rem);color:#00f5d4}
+h2{margin:0 0 8px;font-size:clamp(1.2rem,3.5vw,1.6rem);color:#00f5d4}
+p{line-height:1.5;margin:8px 0}
+.big{font-size:4rem;text-align:center;margin:6px 0}
+.btn{background:#00f5d4;color:#0d1b2a;border:0;border-radius:12px;padding:11px 18px;font-size:1.05rem;font-weight:700;cursor:pointer;margin:4px;font-family:inherit}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:#415a77;color:#fff}
+.btn.warn{background:#ffd166;color:#3a2a00}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=number],input[type=text]{font-size:1.3rem;width:110px;padding:8px;border-radius:10px;border:2px solid #778da9;background:#0d1b2a;color:#fff;text-align:center;font-family:inherit}
+input:focus{outline:3px solid #00f5d4}
+.map{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.node{padding:8px 10px;border-radius:10px;background:#0d1b2a;border:2px solid #415a77;font-size:.9rem;text-align:center;min-width:92px}
+.node.cur{border-color:#00f5d4;box-shadow:0 0 10px #00f5d4}
+.node.done{background:#14532d;border-color:#4ade80}
+.node.lock{opacity:.5}
+.bar{height:12px;border-radius:8px;background:#0d1b2a;overflow:hidden;margin:6px 0 12px}
+.bar>div{height:100%;background:linear-gradient(90deg,#00f5d4,#ffd166);transition:width .5s}
+.keys{display:flex;gap:8px;justify-content:center;margin:6px 0;flex-wrap:wrap}
+.key{width:54px;height:54px;border-radius:12px;background:#0d1b2a;border:2px dashed #415a77;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800}
+.key.got{border:2px solid #ffd166;background:#3a2a00;color:#ffd166}
+.q{font-size:clamp(1.1rem,3vw,1.4rem);font-weight:600;margin:12px 0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#0d1b2a;border:2px solid #778da9;color:#fff;border-radius:12px;padding:9px 14px;font-size:1.15rem;cursor:pointer;min-width:54px;font-family:inherit}
+.chip.sel{background:#00f5d4;color:#0d1b2a;border-color:#00f5d4;font-weight:800}
+.chip.ok{background:#14532d;border-color:#4ade80;color:#fff}
+.chip.bad{background:#7f1d1d;border-color:#f87171;color:#fff}
+.fb{margin-top:10px;padding:11px 14px;border-radius:10px}
+.fb.good{background:#14532d;border:2px solid #4ade80}
+.fb.wrong{background:#7f1d1d;border:2px solid #f87171}
+.tip{background:#1e3a5f;border-left:6px solid #60a5fa;padding:10px 14px;border-radius:8px;margin:10px 0}
+.eq{font-size:1.5rem;font-weight:700;text-align:center;background:#0d1b2a;border-radius:12px;padding:10px;margin:8px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.shake{animation:sh .4s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pop{animation:pp .6s}
+@keyframes pp{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.small{font-size:.9rem;opacity:.85}
+footer{text-align:center;padding:12px;font-size:.85rem;color:#9fb3c8}
+</style>
+</head>
+<body>
+<header><b>Escape room · Repaso Tema 3</b><small>Matemáticas · 5.º de Primaria · Repasalandia</small></header>
+<main id="app"><div><div class="card"><div class="big">🔐🕵️‍♀️🔦</div><h1>¡Atrapados en el Colegio Misterioso!</h1><p>Una puerta secreta se ha cerrado detrás de ti. Para salir tienes que superar <b>5 salas</b>. En cada sala hay retos de matemáticas del <b>Tema 3: la división, los múltiplos y los divisores</b>.</p><p>Cada sala superada te da una <b>llave 🔑 con un número secreto</b>. Al final tendrás que escribir el código de 5 cifras para abrir la puerta de salida.</p><div class="tip">💡 Puedes pedir <b>pistas</b> en cada sala, pero te quitan estrellas ⭐. ¡Lee con atención y usa lápiz y papel!</div><p class="small">Los números cambian cada vez que juegas. ¡Puedes repetirlo todas las veces que quieras para entrenar!</p><div style="text-align:center"><button class="btn" id="go">¡Empezar la aventura! 🚪</button></div></div></div></main>
+<footer>Juego creado por Cristian con ayuda de la IA | c.yustevalero@edu.gva.es</footer>
+<script>
+/* ===== Utilidades ===== */
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pick(a){return a[rnd(0,a.length-1)]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(0,i);var t=a[i];a[i]=a[j];a[j]=t}return a}
+function el(html){var d=document.createElement('div');d.innerHTML=html;return d}
+var app=document.getElementById('app');
+
+/* ===== Estado ===== */
+var ROOMS=[
+ {icon:'📚',name:'La Biblioteca',sub:'Partes de la división'},
+ {icon:'🧪',name:'El Laboratorio',sub:'Divisiones de 2 cifras'},
+ {icon:'✖️',name:'El Pasillo de Múltiplos',sub:'Múltiplos'},
+ {icon:'➗',name:'La Cámara de Divisores',sub:'Divisores'},
+ {icon:'🧩',name:'La Sala del Tesoro',sub:'Problemas'}
+];
+var S={room:-1,keys:[],code:[],hints:0,fails:0,roomHints:0};
+function newGame(){S={room:-1,keys:[],code:[],hints:0,fails:0,roomHints:0};for(var i=0;i<5;i++)S.code.push(rnd(1,9));render()}
+
+function mapHtml(){
+ var h='<div class="map">';
+ ROOMS.forEach(function(r,i){
+  var c='node'+(S.keys.length>i?' done':(S.room===i?' cur':' lock'));
+  h+='<div class="'+c+'">'+(S.keys.length>i?'✅':r.icon)+'<br><b>Sala '+(i+1)+'</b></div>';
+ });
+ h+='</div><div class="bar"><div style="width:'+(S.keys.length*20)+'%"></div></div>';
+ h+='<div class="keys">';
+ for(var i=0;i<5;i++){h+='<div class="key'+(S.keys.length>i?' got pop':'')+'">'+(S.keys.length>i?'🔑'+S.code[i]:'?')+'</div>'}
+ h+='</div>';
+ return h;
+}
+function render(){
+ app.innerHTML='';
+ if(S.room===-1)return intro();
+ if(S.room===5)return door();
+ if(S.room===6)return win();
+ roomScreen();
+}
+
+/* ===== Intro ===== */
+function intro(){
+ app.appendChild(el('<div class="card"><div class="big">🔐🕵️‍♀️🔦</div><h1>¡Atrapados en el Colegio Misterioso!</h1>'+
+ '<p>Una puerta secreta se ha cerrado detrás de ti. Para salir tienes que superar <b>5 salas</b>. En cada sala hay retos de matemáticas del <b>Tema 3: la división, los múltiplos y los divisores</b>.</p>'+
+ '<p>Cada sala superada te da una <b>llave 🔑 con un número secreto</b>. Al final tendrás que escribir el código de 5 cifras para abrir la puerta de salida.</p>'+
+ '<div class="tip">💡 Puedes pedir <b>pistas</b> en cada sala, pero te quitan estrellas ⭐. ¡Lee con atención y usa lápiz y papel!</div>'+
+ '<p class="small">Los números cambian cada vez que juegas. ¡Puedes repetirlo todas las veces que quieras para entrenar!</p>'+
+ '<div style="text-align:center"><button class="btn" id="go">¡Empezar la aventura! 🚪</button></div></div>'));
+ document.getElementById('go').onclick=function(){S.room=0;S.roomHints=0;render()};
+}
+
+/* ===== Estructura de sala ===== */
+var current=null;
+function roomScreen(){
+ var r=ROOMS[S.room];
+ var card=el('<div class="card">'+mapHtml()+'<h2>'+r.icon+' Sala '+(S.room+1)+': '+r.name+'</h2><p class="small">'+r.sub+'</p><div id="body"></div>'+
+  '<div class="row"><button class="btn warn" id="hint">💡 Pista</button><span class="small" id="hinttxt"></span></div></div>');
+ app.appendChild(card);
+ var body=document.getElementById('body');
+ current=[buildRoom1,buildRoom2,buildRoom3,buildRoom4,buildRoom5][S.room](body);
+ document.getElementById('hint').onclick=function(){
+  S.hints++;S.roomHints++;
+  document.getElementById('hinttxt').innerHTML='<div class="tip">'+current.hint+'</div>';
+ };
+}
+function feedback(box,ok,msg){
+ box.innerHTML='<div class="fb '+(ok?'good':'wrong')+(ok?' pop':'')+'">'+msg+'</div>';
+ if(!ok){S.fails++;box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
+}
+function roomDone(body){
+ var k=S.code[S.room];
+ body.innerHTML='<div class="card pop" style="text-align:center;border-color:#ffd166"><div class="big">🔑</div><h2>¡Sala superada!</h2><p>Has encontrado la llave número <b>'+(S.room+1)+'</b>. Apunta el número secreto:</p><div class="key got" style="margin:8px auto;width:80px;height:80px;font-size:2.4rem">'+k+'</div><button class="btn" id="next">Siguiente sala ➡️</button></div>';
+ document.getElementById('hint').style.display='none';
+ S.keys.push(k);
+ document.getElementById('next').onclick=function(){S.room++;S.roomHints=0;render()};
+}
+/* Bloque de tareas: cada tarea tiene check(), y la sala termina cuando todas se aciertan */
+function taskRunner(body,tasks,hint){
+ var done=0;
+ tasks.forEach(function(t,i){
+  var box=document.createElement('div');box.className='card';box.style.background='#14213d';
+  box.innerHTML='<div class="small">Reto '+(i+1)+' de '+tasks.length+'</div>';
+  var inner=document.createElement('div');box.appendChild(inner);
+  var fb=document.createElement('div');
+  t.build(inner);
+  var b=document.createElement('button');b.className='btn';b.textContent='Comprobar ✔️';
+  b.onclick=function(){
+   var res=t.check();
+   if(res.ok){
+    feedback(fb,true,'✅ '+res.msg);b.disabled=true;t.lock&&t.lock();done++;
+    if(done===tasks.length)setTimeout(function(){roomDone(body)},900);
+   }else feedback(fb,false,'❌ '+res.msg);
+  };
+  box.appendChild(b);box.appendChild(fb);body.appendChild(box);
+ });
+ return {hint:hint};
+}
+function numInput(id){return '<input type="number" inputmode="numeric" id="'+id+'">'}
+function val(id){var v=document.getElementById(id).value;return v===''?NaN:Number(v)}
+var uid=0;function nid(){return 'i'+(++uid)}
+
+/* ===== Sala 1: partes de la división ===== */
+function buildRoom1(body){
+ var tasks=[];
+ // Reto A: nombre de las partes
+ (function(){
+  var d=rnd(4,9),c=rnd(12,45),r=rnd(1,d-1),D=d*c+r;
+  var asks=shuffle([['dividendo',D],['divisor',d],['cociente',c],['resto',r]]).slice(0,3);
+  var ans=[];
+  tasks.push({
+   build:function(b){
+    b.innerHTML='<div class="eq">'+D+' ÷ '+d+' = '+c+' &nbsp; (resto '+r+')</div>';
+    asks.forEach(function(a,i){
+     var id=nid();ans.push(id);
+     b.innerHTML+='<div class="row">¿Qué número es el <b>'+a[0]+'</b>? '+numInput(id)+'</div>';
+    });
+   },
+   check:function(){
+    var bad=[];
+    asks.forEach(function(a,i){if(val(ans[i])!==a[1])bad.push(a[0])});
+    return bad.length?{ok:false,msg:'Revisa: '+bad.join(', ')+'. Recuerda: el dividendo es lo que se reparte, el divisor es entre cuántos, el cociente es lo que toca a cada uno y el resto es lo que sobra.'}:{ok:true,msg:'¡Perfecto! Conoces las partes de la división.'};
+   }
+  });
+ })();
+ // Reto B: prueba de la división
+ (function(){
+  var d=rnd(6,19),c=rnd(11,40),r=rnd(1,d-1),D=d*c+r,id=nid();
+  tasks.push({
+   build:function(b){
+    b.innerHTML='<div class="q">La prueba de la división: <b>divisor × cociente + resto = dividendo</b>.</div><div class="eq">'+d+' × '+c+' + '+r+' = ?</div><div class="row">El dividendo es: '+numInput(id)+'</div>';
+   },
+   check:function(){return val(id)===D?{ok:true,msg:d+' × '+c+' = '+(d*c)+' y + '+r+' = '+D+'. ¡Correcto!'}:{ok:false,msg:'Primero multiplica '+d+' × '+c+' y después suma el resto.'}}
+  });
+ })();
+ // Reto C: ¿cuál es el resto posible?
+ (function(){
+  var d=rnd(5,9),sel=null;
+  var opts=shuffle([0,d-1,d-2,d+1]);
+  tasks.push({
+   build:function(b){
+    b.innerHTML='<div class="q">Dividimos un número entre <b>'+d+'</b>. ¿Cuál de estos números <b>NO puede ser</b> el resto?</div><div class="opts" id="o'+d+'"></div>';
+    var box=b.querySelector('.opts');
+    opts.forEach(function(x){var c=document.createElement('button');c.className='chip';c.textContent=x;c.onclick=function(){sel=x;[].forEach.call(box.children,function(e){e.classList.remove('sel')});c.classList.add('sel')};box.appendChild(c)});
+   },
+   check:function(){
+    if(sel===null)return {ok:false,msg:'Elige una opción.'};
+    return sel>=d?{ok:true,msg:'Sí: el resto siempre es menor que el divisor ('+d+').'}:{ok:false,msg:'Ese número sí puede ser resto. Piensa: el resto tiene que ser menor que el divisor.'};
+   }
+  });
+ })();
+ return taskRunner(body,tasks,'Dividendo ÷ divisor = cociente y sobra el resto. El resto siempre es más pequeño que el divisor. Para comprobar: divisor × cociente + resto.');
+}
+
+/* ===== Sala 2: divisiones de 2 cifras ===== */
+function buildRoom2(body){
+ var tasks=[];
+ [0,1,2].forEach(function(n){
+  var d=rnd(11,39),c=rnd(12,60),r=(n===0)?0:rnd(1,d-1),D=d*c+r;
+  var ic=nid(),ir=nid();
+  tasks.push({
+   build:function(b){
+    b.innerHTML='<div class="eq">'+D+' ÷ '+d+'</div><div class="row">Cociente: '+numInput(ic)+' &nbsp; Resto: '+numInput(ir)+'</div>'+(n===0?'<p class="small">(Esta división es exacta... ¿qué resto tendrá?)</p>':'');
+   },
+   check:function(){
+    var a=val(ic),b=val(ir);
+    if(a===c&&b===r)return {ok:true,msg:'¡Bien! '+d+' × '+c+' + '+r+' = '+D+'.'};
+    if(a===c)return {ok:false,msg:'El cociente está bien, pero revisa el resto.'};
+    return {ok:false,msg:'Inténtalo otra vez. Haz la división con lápiz y papel y comprueba con la prueba: divisor × cociente + resto.'};
+   }
+  });
+ });
+ return taskRunner(body,tasks,'Mira cuántas veces cabe el divisor en las primeras cifras del dividendo. Baja la siguiente cifra y repite. Comprueba con la prueba de la división.');
+}
+
+/* ===== Sala 3: múltiplos ===== */
+function buildRoom3(body){
+ var tasks=[];
+ var n=pick([6,7,8,9,12]);
+ (function(){
+  var mult=[];for(var i=0;i<5;i++)mult.push(n*rnd(2,12));
+  mult=mult.filter(function(x,i,a){return a.indexOf(x)===i});
+  var non=[];while(non.length+mult.length<12){var x=rnd(n+1,n*12);if(x%n!==0&&non.indexOf(x)<0&&mult.indexOf(x)<0)non.push(x)}
+  var all=shuffle(mult.concat(non)),sel={};
+  tasks.push({
+   build:function(b){
+    b.innerHTML='<div class="q">Pulsa <b>todos los múltiplos de '+n+'</b> que veas en esta pared de números:</div><div class="opts" id="w"></div>';
+    var box=b.querySelector('.opts');
+    all.forEach(function(x){var c=document.createElement('button');c.className='chip';c.textContent=x;c.onclick=function(){if(sel[x]){delete sel[x];c.classList.remove('sel')}else{sel[x]=1;c.classList.add('sel')}};box.appendChild(c)});
+   },
+   check:function(){
+    var bad=[];all.forEach(function(x){var isM=x%n===0;if(isM!==!!sel[x])bad.push(x)});
+    return bad.length?{ok:false,msg:'Hay '+bad.length+' número(s) mal marcado(s) o sin marcar. Un múltiplo de '+n+' está en la tabla del '+n+'.'}:{ok:true,msg:'¡Todos correctos! Un múltiplo de '+n+' es el resultado de multiplicar '+n+' por otro número natural.'};
+   }
+  });
+ })();
+ (function(){
+  var k=rnd(6,11),id=nid();
+  tasks.push({
+   build:function(b){b.innerHTML='<div class="q">Escribe los múltiplos de '+n+': '+n+', '+(2*n)+', '+(3*n)+'... ¿Cuál es el <b>múltiplo número '+k+'</b>?</div><div class="row">'+numInput(id)+'</div>'},
+   check:function(){return val(id)===n*k?{ok:true,msg:n+' × '+k+' = '+(n*k)+'.'}:{ok:false,msg:'Es '+n+' × '+k+'. Calcúlalo con cuidado.'}}
+  });
+ })();
+ (function(){
+  var sel=null,m=n*rnd(3,9),notm=m+rnd(1,n-1);
+  var qs=shuffle([[m,true],[notm,false]]);
+  tasks.push({
+   build:function(b){
+    b.innerHTML='<div class="q">¿Cuál de estas frases es <b>verdadera</b>?</div><div class="opts" id="f"></div>';
+    var box=b.querySelector('.opts');
+    var texts=[[m+' es múltiplo de '+n,true],[notm+' es múltiplo de '+n,false],['El 0 no es múltiplo de ningún número',false],['Un múltiplo de '+n+' siempre es menor que '+n,false]];
+    shuffle(texts).forEach(function(t){var c=document.createElement('button');c.className='chip';c.textContent=t[0];c.onclick=function(){sel=t;[].forEach.call(box.children,function(e){e.classList.remove('sel')});c.classList.add('sel')};box.appendChild(c)});
+   },
+   check:function(){
+    if(!sel)return {ok:false,msg:'Elige una frase.'};
+    return sel[1]?{ok:true,msg:'¡Muy bien! '+m+' = '+n+' × '+(m/n)+'.'}:{ok:false,msg:'Esa frase no es verdadera. Piensa: ¿se puede obtener multiplicando?'};
+   }
+  });
+ })();
+ return taskRunner(body,tasks,'Los múltiplos de un número son los de su tabla de multiplicar: n×1, n×2, n×3... Un número es múltiplo de n si la división entre n es exacta (resto 0).');
+}
+
+/* ===== Sala 4: divisores ===== */
+function buildRoom4(body){
+ var tasks=[];
+ var N=pick([12,16,18,20,24]);
+ (function(){
+  var sel={},list=[];for(var i=1;i<=N;i++)list.push(i);
+  tasks.push({
+   build:function(b){
+    b.innerHTML='<div class="q">Pulsa <b>todos los divisores de '+N+'</b> (los números por los que se puede dividir '+N+' y la división es exacta):</div><div class="opts"></div>';
+    var box=b.querySelector('.opts');
+    list.forEach(function(x){var c=document.createElement('button');c.className='chip';c.textContent=x;c.onclick=function(){if(sel[x]){delete sel[x];c.classList.remove('sel')}else{sel[x]=1;c.classList.add('sel')}};box.appendChild(c)});
+   },
+   check:function(){
+    var miss=[],extra=[];list.forEach(function(x){var isD=N%x===0;if(isD&&!sel[x])miss.push(x);if(!isD&&sel[x])extra.push(x)});
+    if(!miss.length&&!extra.length)return {ok:true,msg:'¡Todos! Recuerda que el 1 y el propio '+N+' siempre son divisores.'};
+    return {ok:false,msg:(miss.length?'Te faltan '+miss.length+' divisor(es). ':'')+(extra.length?'Hay '+extra.length+' marcado(s) que no son divisores. ':'')+'Prueba con la división: si el resto es 0, es divisor.'};
+   }
+  });
+ })();
+ (function(){
+  var d=rnd(3,9),m=d*rnd(4,12),other=m+rnd(1,d-1),isT=Math.random()<0.5,B=isT?m:other,sel=null;
+  tasks.push({
+   build:function(b){
+    b.innerHTML='<div class="q">¿Es '+d+' un divisor de '+B+'?</div><div class="opts"></div>';
+    var box=b.querySelector('.opts');
+    ['Sí','No'].forEach(function(t){var c=document.createElement('button');c.className='chip';c.textContent=t;c.onclick=function(){sel=t;[].forEach.call(box.children,function(e){e.classList.remove('sel')});c.classList.add('sel')};box.appendChild(c)});
+   },
+   check:function(){
+    if(!sel)return {ok:false,msg:'Elige Sí o No.'};
+    var right=(B%d===0)?'Sí':'No';
+    return sel===right?{ok:true,msg:B+' ÷ '+d+' = '+Math.floor(B/d)+' y el resto es '+(B%d)+'. '+(right==='Sí'?'Resto 0: es divisor.':'Resto distinto de 0: no es divisor.')}:{ok:false,msg:'Haz la división '+B+' ÷ '+d+' y mira el resto.'};
+   }
+  });
+ })();
+ (function(){
+  var a=rnd(3,9),b2=rnd(3,9),P=a*b2,id=nid();
+  tasks.push({
+   build:function(b){b.innerHTML='<div class="q">Sabemos que '+a+' × '+b2+' = '+P+', así que '+a+' y '+b2+' son divisores de '+P+'. Ahora cuenta: ¿cuántos divisores tiene el número <b>12</b>?</div><div class="row">'+numInput(id)+'</div>'},
+   check:function(){return val(id)===6?{ok:true,msg:'Los divisores de 12 son 1, 2, 3, 4, 6 y 12: ¡seis! Y '+a+' y '+b2+' son divisores de '+P+'.'}:{ok:false,msg:'Busca las parejas que multiplicadas dan 12: 1×12, 2×6, 3×4.'}}
+  });
+ })();
+ return taskRunner(body,tasks,'Un número es divisor de otro si la división es exacta (resto 0). Busca parejas de números que multiplicados dan el número. El 1 y el propio número siempre son divisores.');
+}
+
+/* ===== Sala 5: problemas ===== */
+function buildRoom5(body){
+ var tasks=[];
+ (function(){
+  var d=rnd(6,12),c=rnd(11,30),r=rnd(1,d-1),D=d*c+r,i1=nid(),i2=nid();
+  tasks.push({
+   build:function(b){b.innerHTML='<div class="q">🍬 En la tienda hay <b>'+D+'</b> caramelos. Se meten en bolsas de <b>'+d+'</b> caramelos. ¿Cuántas bolsas llenas salen y cuántos caramelos sobran?</div><div class="row">Bolsas: '+numInput(i1)+' &nbsp; Sobran: '+numInput(i2)+'</div>'},
+   check:function(){
+    var a=val(i1),b=val(i2);
+    if(a===c&&b===r)return {ok:true,msg:D+' ÷ '+d+' = '+c+' y sobran '+r+'.'};
+    return {ok:false,msg:'Es una división: '+D+' ÷ '+d+'. El cociente son las bolsas llenas y el resto lo que sobra.'};
+   }
+  });
+ })();
+ (function(){
+  var m=pick([4,6,7,8]),k=rnd(5,9),i1=nid();
+  tasks.push({
+   build:function(b){b.innerHTML='<div class="q">🚌 Un autobús sale de la parada cada <b>'+m+'</b> minutos y los horarios son los múltiplos de '+m+' ('+m+', '+(2*m)+', '+(3*m)+'...). ¿A los cuántos minutos sale el autobús del <b>múltiplo número '+k+'</b>?</div><div class="row">'+numInput(i1)+' minutos</div>'},
+   check:function(){return val(i1)===m*k?{ok:true,msg:m+' × '+k+' = '+(m*k)+' minutos. Es un múltiplo de '+m+'.'}:{ok:false,msg:'Calcula el múltiplo número '+k+' de '+m+': '+m+' × '+k+'.'}}
+  });
+ })();
+ (function(){
+  var sel={},N=pick([18,20,24,30]),n=4+rnd(0,2);
+  // Cajas iguales: ¿en cuántas cajas se pueden repartir N bolas sin que sobre? (divisores)
+  var cand=shuffle([2,3,4,5,6,7,8,9]).slice(0,6);
+  var exact=cand.filter(function(x){return N%x===0});
+  if(exact.length===0){cand[0]=2;exact=cand.filter(function(x){return N%x===0})}
+  tasks.push({
+   build:function(b){
+    b.innerHTML='<div class="q">📦 Tienes <b>'+N+'</b> bolas y quieres repartirlas en cajas con el mismo número de bolas en cada una, <b>sin que sobre ninguna</b>. Pulsa los números de cajas que se pueden usar:</div><div class="opts"></div>';
+    var box=b.querySelector('.opts');
+    cand.forEach(function(x){var c=document.createElement('button');c.className='chip';c.textContent=x+' cajas';c.onclick=function(){if(sel[x]){delete sel[x];c.classList.remove('sel')}else{sel[x]=1;c.classList.add('sel')}};box.appendChild(c)});
+   },
+   check:function(){
+    var bad=0;cand.forEach(function(x){if((N%x===0)!==!!sel[x])bad++});
+    return bad?{ok:false,msg:'Alguna opción no está bien. Solo valen los divisores de '+N+' (la división tiene que ser exacta).'}:{ok:true,msg:'¡Exacto! Las que valen son divisores de '+N+'.'};
+   }
+  });
+ })();
+ return taskRunner(body,tasks,'Repartir y que sobre algo: división con resto. Cada cuánto tiempo sale: múltiplos. Repartir sin que sobre nada: divisores (resto 0).');
+}
+
+/* ===== Puerta final ===== */
+function door(){
+ var card=el('<div class="card"><div class="big">🚪🔒</div>'+mapHtml()+'<h2>¡La puerta de salida!</h2>'+
+ '<p>Tienes las 5 llaves. Escribe el código de 5 cifras <b>en el orden de las salas</b> (llave 1, llave 2, ...).</p>'+
+ '<div class="row" style="justify-content:center"><input type="text" id="code" maxlength="5" inputmode="numeric" style="width:200px;letter-spacing:8px;font-size:1.8rem"><button class="btn" id="open">Abrir 🔓</button></div><div id="fb"></div></div>');
+ app.appendChild(card);
+ document.getElementById('open').onclick=function(){
+  var v=document.getElementById('code').value.replace(/\s/g,'');
+  var ok=v===S.code.join('');
+  var fb=document.getElementById('fb');
+  if(ok){S.room=6;render()}
+  else feedback(fb,false,'❌ La puerta no se abre. Mira otra vez tus llaves 🔑 en el orden correcto.');
+ };
+}
+function win(){
+ var stars=3;if(S.hints>2)stars=2;if(S.hints>5||S.fails>12)stars=1;
+ var s='';for(var i=0;i<3;i++)s+=i<stars?'⭐':'☆';
+ app.appendChild(el('<div class="card pop" style="text-align:center;border-color:#ffd166"><div class="big">🎉🏆🎉</div><h1>¡Has escapado!</h1>'+
+ '<p style="font-size:2rem">'+s+'</p>'+
+ '<p>Pistas usadas: <b>'+S.hints+'</b> · Intentos fallidos: <b>'+S.fails+'</b></p>'+
+ '<div class="tip" style="text-align:left"><b>Lo que has repasado hoy:</b><br>📚 Partes de la división y la prueba<br>🧪 Divisiones de 2 cifras<br>✖️ Múltiplos<br>➗ Divisores<br>🧩 Problemas con divisiones, múltiplos y divisores</div>'+
+ '<button class="btn" id="again">Jugar otra vez 🔄 (con números nuevos)</button></div>'));
+ document.getElementById('again').onclick=newGame;
+}
+newGame();
+
+</script>
+
+
+</body></html>
