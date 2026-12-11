@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Los Morfemas: Lexemas, Flexivos y Derivativos · Repasalandia</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --secondary: #4cc9f0;
+            --accent: #f72585;
+            --success: #4bb543;
+            --error: #ff3333;
+            --background: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2b2d42;
+            --text-light: #8d99ae;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .creator-info {
+            font-size: 0.8rem;
+            background: rgba(0,0,0,0.15);
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .screen {
+            padding: 30px;
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Menu Principal */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .menu-btn {
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-3px);
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 6px 12px rgba(67, 97, 238, 0.3);
+        }
+
+        .menu-btn:hover .btn-icon {
+            transform: scale(1.1);
+        }
+
+        .btn-icon {
+            font-size: 2.5rem;
+            transition: transform 0.2s;
+        }
+
+        .menu-btn h3 {
+            font-size: 1.2rem;
+        }
+
+        .menu-btn p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .menu-btn:hover p {
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* Elementos comunes de juegos */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* Preguntas y Test */
+        .question-box {
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            margin: 10px 0;
+            background: #f1f3f5;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #ced4da;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #f0f4ff;
+        }
+
+        .option-btn.correct {
+            background: var(--success) !important;
+            color: white;
+            border-color: var(--success);
+        }
+
+        .option-btn.incorrect {
+            background: var(--error) !important;
+            color: white;
+            border-color: var(--error);
+        }
+
+        /* Feedback y Explicaciones */
+        .feedback-container {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback-container.correct-fb {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback-container.incorrect-fb {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .next-btn {
+            margin-top: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            align-self: center;
+            transition: background 0.2s;
+        }
+
+        .next-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Pantalla Final / Resultados */
+        .results-screen {
+            text-align: center;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .results-screen h2 {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .score-card {
+            background: #f1f3f5;
+            padding: 20px 40px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            margin: 10px 0;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: var(--text);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #dde2e6;
+        }
+
+        /* Drag and Drop / Clasificar (Juego 3) */
+        .classify-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .drop-zone {
+            background: #f8f9fa;
+            border: 2px dashed #ced4da;
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .drop-zone h4 {
+            text-align: center;
+            color: var(--primary-dark);
+            font-size: 0.95rem;
+        }
+
+        .draggable-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+            background: #e9ecef;
+            padding: 12px;
+            border-radius: 10px;
+            min-height: 60px;
+        }
+
+        .drag-item {
+            background: white;
+            border: 1px solid #adb5bd;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: grab;
+            font-weight: 500;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            user-select: none;
+        }
+
+        .drag-item:active {
+            cursor: grabbing;
+        }
+
+        /* Barra de progreso */
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🧩 ¡Misión Morfemas!</h1>
+        <p>Aprende y repasa lexemas, morfemas flexivos y derivativos</p>
+        <div class="creator-info">Juego Juego creado por Cristian con ayuda de la IA | c.yustevalero@edu.gva.es</div>
+    </header>
+
+    <!-- MENÚ PRINCIPAL -->
+    <div id="main-menu" class="screen active">
+        <h2 style="text-align: center; color: var(--text); font-size: 1.3rem;">¡Elige tu desafío lingüístico!</h2>
+        <div class="menu-grid">
+            <button class="menu-btn" onclick="startGame(1)">
+                <span class="btn-icon">🔍</span>
+                <h3>Cazador de Lexemas</h3>
+                <p>Identifica la raíz principal de las palabras de nivel inicial.</p>
+            </button>
+            <button class="menu-btn" onclick="startGame(2)">
+                <span class="btn-icon">⚡</span>
+                <h3>Flexivos vs Derivativos</h3>
+                <p>Descubre qué tipo de morfema acompaña a cada palabra.</p>
+            </button>
+            <button class="menu-btn" onclick="startGame(3)">
+                <span class="btn-icon">🎯</span>
+                <h3>Clasifica con Destreza</h3>
+                <p>Coloca cada palabra en su categoría correcta.</p>
+            </button>
+            <button class="menu-btn" onclick="startGame(4)">
+                <span class="btn-icon">🏆</span>
+                <h3>El Gran Reto Final</h3>
+                <p>Pon a prueba todo lo que sabes sin fallar.</p>
+            </button>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE JUEGO GENERAL -->
+    <div id="game-screen" class="screen">
+        <div class="game-header">
+            <button class="back-btn" onclick="returnToMenu()">🏠 MENÚ</button>
+            <div class="stats">
+                <span id="current-score">Puntos: 0</span>
+                <span id="current-question-count">Pregunta 1/5</span>
+            </div>
+        </div>
+
+        <div class="progress-bar-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+
+        <div id="game-content">
+            <!-- Contenido dinámico del juego según la fase -->
+        </div>
+
+        <div id="feedback" class="feedback-container"></div>
+        <button id="next-btn" class="next-btn" onclick="nextQuestion()">Siguiente ➡️</button>
+    </div>
+
+    <!-- PANTALLA DE RESULTADOS -->
+    <div id="results-screen" class="screen">
+        <div class="results-screen">
+            <h2 id="result-title">¡Gran trabajo!</h2>
+            <div class="score-card">
+                <p>Has conseguido <span id="final-score" style="font-weight: bold; color: var(--primary);">0</span> puntos.</p>
+                <p id="result-stats" style="font-size: 0.95rem; color: var(--text-light); margin-top: 5px;"></p>
+            </div>
+            <p id="result-message" style="font-size: 1.15rem; font-weight: 500;"></p>
+            <div class="action-btns">
+                <button class="btn-primary" onclick="restartGame()">🔄 Jugar de nuevo</button>
+                <button class="btn-secondary" onclick="returnToMenu()">🏠 Menú Principal</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Banco de datos basado estrictamente en el contenido proporcionado
+    const gameData = {
+        1: [ // Juego 1: Cazador de Lexemas (Encontrar el lexema o raíz)
+            {
+                question: "¿Cuál es el lexema (raíz) de la palabra 'reconstruir'?",
+                options: ["re-", "construir", "con-", "-struir"],
+                correct: 1,
+                explanation: "💡 'construir' es la parte de la palabra que aporta el significado principal (el lexema)."
+            },
+            {
+                question: "¿Cuál es el lexema (raíz) de la palabra 'recetario'?",
+                options: ["recet-", "-ario", "receta-", "-rio"],
+                correct: 0,
+                explanation: "💡 'recet-' es la raíz principal de la que derivan receta, recetario, etc."
+            },
+            {
+                question: "¿Cuál es el lexema (raíz) de la palabra 'cuadernillo'?",
+                options: ["-illo", "cuadern-", "cuaderno", "-ernillo"],
+                correct: 1,
+                explanation: "💡 'cuadern-' es el lexema común en cuaderno, cuadernillo, cuadernos..."
+            },
+            {
+                question: "¿Cuál es el lexema (raíz) de la palabra 'faroles'?",
+                options: ["-oles", "farol-", "farol", "-es"],
+                correct: 1,
+                explanation: "💡 'farol-' es la parte fija o lexema que aporta el significado principal."
+            },
+            {
+                question: "¿Cuál es el lexema (raíz) de la palabra 'deportivo'?",
+                options: ["deport-", "-ivo", "-tivo", "depor-"],
+                correct: 0,
+                explanation: "💡 'deport-' es el lexema principal (deporte, deportivo, deportista)."
+            }
+        ],
+        2: [ // Juego 2: Flexivos vs Derivativos
+            {
+                question: "En la palabra 'gatera', ¿qué tipo de morfema es '-era'?",
+                options: ["Morfema flexivo de género", "Morfema derivativo (sufijo)", "Lexema principal", "Morfema flexivo de número"],
+                correct: 1,
+                explanation: "💡 Los sufijos como '-era' son morfemas derivativos que se añaden al lexema para formar nuevas palabras."
+            },
+            {
+                question: "En la palabra 'gato', ¿qué indica el morfema flexivo '-o'?",
+                options: ["Género masculino", "Género femenino", "Un sufijo derivativo", "El lexema de la palabra"],
+                correct: 0,
+                explanation: "💡 Los morfemas flexivos expresan género, número o tiempo. En 'gato', '-o' indica género masculino."
+            },
+            {
+                question: "De la siguiente pareja de palabras, ¿cuál contiene un morfema derivativo según la ficha? (flores / florero)",
+                options: ["flores", "florero", "Ambas por igual", "Ninguna de las dos"],
+                correct: 1,
+                explanation: "💡 'florero' añade el sufijo derivativo '-ero' al lexema 'flor-'."
+            },
+            {
+                question: "¿Qué hacen los morfemas derivativos al unirse al lexema?",
+                options: ["Indican exclusivamente el género masculino o femenino", "Forman otras palabras nuevas", "Indican solo el número plural", "No modifican el significado"],
+                correct: 1,
+                explanation: "💡 Los prefijos y sufijos son morfemas derivativos que se añaden al lexema para formar otras palabras."
+            },
+            {
+                question: "En la pareja (cucharilla / cucharas), ¿qué palabra contiene un sufijo derivativo?",
+                options: ["cucharas", "cucharilla", "Ambas", "Ninguna"],
+                correct: 1,
+                explanation: "💡 'cucharilla' contiene el sufijo derivativo '-illa'. 'cucharas' lleva un morfema flexivo de número."
+            }
+        ],
+        3: [ // Juego 3: Clasificación interactiva rápida
+            {
+                question: "Clasifica correctamente: ¿Qué tipo de morfema es '-dor' en la palabra 'nadadora'?",
+                options: ["Morfema derivativo (sufijo)", "Morfema flexivo", "Lexema", "Prefijo de tiempo"],
+                correct: 0,
+                explanation: "💡 '-dor' / '-ora' es un sufijo (morfema derivativo) que sirve para formar nuevas palabras."
+            },
+            {
+                question: "Si a la raíz 'camp-' le añadimos '-amento' para formar 'campamento', ¿qué tipo de elemento es '-amento'?",
+                options: ["Morfema derivativo", "Lexema principal", "Morfema flexivo de número", "Una vocal temática"],
+                correct: 0,
+                explanation: "💡 Es un morfema derivativo (sufijo) que permite crear una nueva palabra a partir del lexema."
+            },
+            {
+                question: "¿Qué indican los morfemas flexivos añadidos a un lexema?",
+                options: ["Género, número, tiempo...", "Nuevas palabras independientes", "Únicamente el lugar de origen", "La categoría gramatical exclusiva del verbo"],
+                correct: 0,
+                explanation: "💡 Los morfemas flexivos expresan accidentes gramaticales como el género, el número o el tiempo."
+            },
+            {
+                question: "En la palabra 'niñez', a partir del lexema 'niñ-', ¿qué tipo de morfema es '-ez'?",
+                options: ["Morfema derivativo (sufijo)", "Morfema flexivo de género", "Morfema flexivo de número", "Lexema secundario"],
+                correct: 0,
+                explanation: "💡 '-ez' es un sufijo derivativo que forma un sustantivo abstracto a partir del lexema 'niñ-'."
+            }
+        ],
+        4: [ // Juego 4: El Gran Reto Final (Mixto avanzado)
+            {
+                question: "Selecciona la afirmación VERDADERA sobre las unidades de las palabras:",
+                options: [
+                    "El lexema aporta el significado principal de la palabra.",
+                    "Los morfemas derivativos solo indican género y número.",
+                    "El lexema siempre va colocado al final de la palabra.",
+                    "No existen palabras formadas por lexema y morfema."
+                ],
+                correct: 0,
+                explanation: "💡 ¡Exacto! El lexema o raíz es la parte de la palabra que aporta el significado principal."
+            },
+            {
+                question: "¿Cuál de las siguientes opciones contiene un prefijo o sufijo (morfema derivativo)?",
+                options: ["gatera (-era)", "gatos (-os)", "niños (-os)", "gato (-o)"],
+                correct: 0,
+                explanation: "💡 '-era' es un sufijo derivativo, mientras que '-os' u '-o' son morfemas flexivos."
+            },
+            {
+                question: "Si observamos las palabras 'desmontar' y 'reconstruir', ¿qué parte común o prefijo destaca su formación?",
+                options: ["Tienen morfemas derivativos (prefijos)", "Son morfemas flexivos de número", "Carecen de lexema", "Son palabras simples sin morfemas"],
+                correct: 0,
+                explanation: "💡 'des-' y 're-' son prefijos, que actúan como morfemas derivativos al unirse al inicio del lexema."
+            },
+            {
+                question: "¿Qué diferencia principal hay entre morfema flexivo y derivativo?",
+                options: [
+                    "El flexivo indica género/número/tiempo y el derivativo forma nuevas palabras.",
+                    "El derivativo indica género y el flexivo crea palabras compuestas.",
+                    "No hay ninguna diferencia.",
+                    "El flexivo solo se usa en verbos y el derivativo en nombres."
+                ],
+                correct: 0,
+                explanation: "💡 El flexivo modifica aspectos gramaticales básicos (género, número, tiempo) y el derivativo crea palabras nuevas."
+            },
+            {
+                question: "En la palabra 'rojizo', a partir del lexema 'roj-', ¿qué función cumple '-izo'?",
+                options: ["Morfema derivativo (sufijo)", "Morfema flexivo de género masculino", "Lexema principal", "Indicador de número plural"],
+                correct: 0,
+                explanation: "💡 '-izo' es un sufijo (morfema derivativo) añadido al lexema 'roj-' para formar un adjetivo."
+            }
+        ]
+    };
+
+    let currentGameId = 1;
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let currentQuestionsList = [];
+
+    function startGame(gameId) {
+        currentGameId = gameId;
+        currentQuestionIndex = 0;
+        score = 0;
+        currentQuestionsList = [...gameData[gameId]];
+        
+        // Mezclar preguntas para variedad
+        currentQuestionsList.sort(() => Math.random() - 0.5);
+
+        document.getElementById('main-menu').classList.remove('active');
+        document.getElementById('results-screen').classList.remove('active');
+        document.getElementById('game-screen').classList.add('active');
+
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = currentQuestionsList[currentQuestionIndex];
+        const total = currentQuestionsList.length;
+
+        document.getElementById('current-score').innerText = `Puntos: ${score}`;
+        document.getElementById('current-question-count').innerText = `Pregunta ${currentQuestionIndex + 1}/${total}`;
+        
+        // Actualizar barra de progreso
+        const progressPercent = ((currentQuestionIndex) / total) * 100;
+        document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+        const contentDiv = document.getElementById('game-content');
+        contentDiv.innerHTML = `
+            <div class="question-box">${q.question}</div>
+            <div class="options-grid" id="options-grid"></div>
+        `;
+
+        const optionsGrid = document.getElementById('options-grid');
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => selectOption(idx, btn);
+            optionsGrid.appendChild(btn);
+        });
+
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+    }
+
+    function selectOption(selectedIndex, selectedBtn) {
+        const q = currentQuestionsList[currentQuestionIndex];
+        const allButtons = document.querySelectorAll('.option-btn');
+        
+        // Desactivar todos los botones para evitar doble clic
+        allButtons.forEach(b => b.disabled = true);
+
+        const feedbackDiv = document.getElementById('feedback');
+        feedbackDiv.style.display = 'block';
+
+        if (selectedIndex === q.correct) {
+            selectedBtn.classList.add('correct');
+            feedbackDiv.className = 'feedback-container correct-fb';
+            feedbackDiv.innerHTML = `✅ ¡Correcto! ${q.explanation}`;
+            score += 20; // 20 puntos por acierto
+        } else {
+            selectedBtn.classList.add('incorrect');
+            allButtons[q.correct].classList.add('correct');
+            feedbackDiv.className = 'feedback-container incorrect-fb';
+            feedbackDiv.innerHTML = `❌ No es correcto. ${q.explanation}`;
+        }
+
+        document.getElementById('current-score').innerText = `Puntos: ${score}`;
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < currentQuestionsList.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('game-screen').classList.remove('active');
+        document.getElementById('results-screen').classList.add('active');
+
+        document.getElementById('final-score').innerText = score;
+        const totalPossible = currentQuestionsList.length * 20;
+        const percentage = (score / totalPossible) * 100;
+
+        document.getElementById('result-stats').innerText = `Has acertado ${score / 20} de ${currentQuestionsList.length} preguntas (${percentage}%)`;
+
+        const msgEl = document.getElementById('result-message');
+        const titleEl = document.getElementById('result-title');
+
+        if (percentage === 100) {
+            titleEl.innerText = "🏆 ¡Impecable!";
+            msgEl.innerText = "¡Eres un auténtico experto en lexemas y morfemas! Excelente trabajo.";
+        } else if (percentage >= 60) {
+            titleEl.innerText = "🔥 ¡Muy buen trabajo!";
+            msgEl.innerText = "¡Lo has hecho genial! Tienes los conceptos de la unidad muy claros.";
+        } else {
+            titleEl.innerText = "💪 ¡Sigue intentándolo!";
+            msgEl.innerText = "¡Buen esfuerzo! Repasa un poco la teoría de la ficha y vuelve a intentarlo para conseguir la máxima puntuación.";
+        }
+    }
+
+    function returnToMenu() {
+        document.getElementById('game-screen').classList.remove('active');
+        document.getElementById('results-screen').classList.remove('active');
+        document.getElementById('main-menu').classList.add('active');
+    }
+
+    function restartGame() {
+        startGame(currentGameId);
+    }
+</script>
+
+</body>
+</html>
