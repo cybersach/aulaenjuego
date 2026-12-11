@@ -1,0 +1,377 @@
+<html lang="es"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divisores · Repasalandia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#e8f5f3;color:#1f2d3d;min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,#00897b,#004d40);color:#fff;padding:12px 16px;text-align:center}
+header small{display:block;opacity:.85}
+main{flex:1;width:100%;max-width:820px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,.1);margin-bottom:14px}
+h1{margin:0 0 8px;font-size:clamp(1.6rem,5vw,2.4rem);color:#00695c}
+h2{margin:0 0 10px;font-size:clamp(1.2rem,3.5vw,1.6rem);color:#00695c}
+p{line-height:1.5}
+input[type=text],input[type=number]{font-size:1.2rem;padding:10px 14px;border:2px solid #80cbc4;border-radius:10px;width:100%;max-width:340px}
+button{font-size:1.05rem;border:none;border-radius:12px;padding:12px 18px;cursor:pointer;background:#00897b;color:#fff;font-weight:600;margin:4px 4px 4px 0}
+button:hover{background:#00695c}
+button.alt{background:#ef6c00}
+button.alt:hover{background:#d84315}
+button.opt{background:#fff;color:#004d40;border:2px solid #80cbc4}
+button.opt:hover{background:#e0f2f1}
+button.sel{background:#b2dfdb;border-color:#00695c}
+button.ok{background:#c8e6c9!important;border-color:#2e7d32!important;color:#1b5e20!important}
+button.bad{background:#ffcdd2!important;border-color:#c62828!important;color:#b71c1c!important}
+button:disabled{cursor:default}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.menu button{text-align:left;padding:16px;background:#fff;color:#004d40;border:2px solid #80cbc4;min-height:92px}
+.menu button:hover{background:#e0f2f1}
+.menu b{display:block;font-size:1.1rem}
+.menu span{font-size:.9rem;font-weight:400}
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:700;color:#004d40;margin-bottom:8px}
+.prog{height:10px;background:#cfd8dc;border-radius:6px;overflow:hidden;margin-bottom:12px}
+.prog div{height:100%;background:#ef6c00;width:0;transition:width .3s}
+.enun{background:#fff8e1;border-left:6px solid #ffb300;padding:10px 14px;border-radius:8px;margin-bottom:12px}
+.q{font-size:clamp(1.15rem,3vw,1.5rem);font-weight:600;margin:10px 0 14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:10px;font-size:1.05rem}
+.fb.good{background:#e8f5e9;border:2px solid #66bb6a}
+.fb.wrong{background:#ffebee;border:2px solid #ef5350}
+.tip{background:#e3f2fd;border-left:6px solid #1e88e5;padding:10px 14px;border-radius:8px;margin:10px 0}
+.medal{font-size:3.5rem;text-align:center}
+footer{text-align:center;padding:12px;font-size:.85rem;color:#37474f}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><b>Divisores</b><small>Matemáticas · 5.º de Primaria · Repasalandia</small></header>
+<main id="app"><div class="card"><h1>➗ Divisores</h1><p>Practica los divisores con 5 actividades de 10 ejercicios. Cada vez que juegues, los ejercicios cambian.</p><button id="go">¡Empezar!</button></div><div class="tip"><b>Recuerda:</b> un número es divisor de otro si, al dividir el segundo entre el primero, la división es exacta (el resto es 0).<br>Ejemplo: 14 : 2 = 7 exacta, así que 2 es divisor de 14. Pero 14 : 3 = 4 y sobran 2, así que 3 no es divisor de 14.</div></main>
+<footer>Juego creado por Cristian con ayuda de la IA | c.yustevalero@edu.gva.es</footer>
+<script>
+/* ===== Utilidades ===== */
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pick(arr){return arr[rnd(0,arr.length-1)]}
+function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=rnd(0,i);var t=a[i];a[i]=a[j];a[j]=t}return a}
+function divisores(n){var r=[];for(var i=1;i<=n;i++){if(n%i===0)r.push(i)}return r}
+function noDivisores(n,lo,hi){var r=[];for(var i=lo;i<=hi;i++){if(n%i!==0)r.push(i)}return r}
+function esPrimo(n){return n>1&&divisores(n).length===2}
+function eu(n){return n+" €"}
+
+/* ===== Constructores de preguntas ===== */
+function qChoice(text,options,correctText,explain,meta,fixed){
+  var opts=fixed?options.slice():shuffle(options);
+  return {kind:"choice",text:text,options:opts,correct:opts.indexOf(correctText),explain:explain,meta:meta};
+}
+function qNumber(text,ans,explain,meta,unit){return {kind:"number",text:text,correct:ans,explain:explain,meta:meta,unit:unit||""}}
+function qMulti(text,options,correctVals,explain,meta){return {kind:"multi",text:text,options:shuffle(options),correct:correctVals.slice().sort(function(a,b){return a-b}),explain:explain,meta:meta}}
+function sino(text,esSi,explain,meta){return qChoice(text,["Sí","No"],esSi?"Sí":"No",explain,meta,true)}
+function vf(text,esV,explain,meta){return qChoice(text,["Verdadero","Falso"],esV?"Verdadero":"Falso",explain,meta,true)}
+function divTxt(n,d){var q=Math.floor(n/d),r=n-q*d;return n+" : "+d+" = "+q+(r?" y sobra "+r:" y no sobra nada")}
+
+/* ===== Actividad 1: ¿Es divisor? ===== */
+function genA1(){
+  var d=pick([2,3,4,5,6,7,8,9,10,11]);
+  var exacto=Math.random()<0.5;
+  var n,k=rnd(3,15);
+  if(exacto){n=d*k}else{n=d*k+rnd(1,d-1)}
+  if(Math.random()<0.7){
+    return sino("¿Es "+d+" divisor de "+n+"?",exacto,
+      "Dividimos: "+divTxt(n,d)+". "+(exacto?"La división es exacta, así que "+d+" es divisor de "+n+".":"La división no es exacta, así que "+d+" no es divisor de "+n+"."),
+      {t:"isdiv",d:d,n:n,ans:exacto});
+  }
+  var r=n%d;
+  return qNumber("Calcula "+n+" : "+d+". ¿Cuánto sobra (cuál es el resto)?",r,
+    divTxt(n,d)+". El resto es "+r+"."+(r===0?" Como el resto es 0, "+d+" es divisor de "+n+".":" Como el resto no es 0, "+d+" no es divisor de "+n+"."),
+    {t:"resto",d:d,n:n,ans:r});
+}
+
+/* ===== Actividad 2: Divisor y múltiplo ===== */
+function genA2(){
+  var tipo=pick(["dos","dos","dos","dos","prod","prod","prod","frase"]);
+  var d=pick([3,4,5,6,7,8,9,11,12]);
+  if(tipo==="dos"){
+    var exacto=Math.random()<0.5,k=rnd(3,12);
+    var n=exacto?d*k:d*k+rnd(1,d-1);
+    var A=["Sí a las dos","No a las dos","Sí a la primera y no a la segunda","No a la primera y sí a la segunda"];
+    var orden=Math.random()<0.5;
+    var p1=orden?"¿Es "+d+" divisor de "+n+"?":"¿Es "+n+" múltiplo de "+d+"?";
+    var p2=orden?"¿Es "+n+" múltiplo de "+d+"?":"¿Es "+d+" divisor de "+n+"?";
+    return qChoice(p1+" "+p2,A,exacto?A[0]:A[1],
+      divTxt(n,d)+". "+(exacto?"La división es exacta: "+d+" es divisor de "+n+" y "+n+" es múltiplo de "+d+".":"La división no es exacta: "+d+" no es divisor de "+n+" y "+n+" no es múltiplo de "+d+".")+" Las dos preguntas tienen siempre la misma respuesta.",
+      {t:"dos",d:d,n:n,ans:exacto},true);
+  }
+  if(tipo==="prod"){
+    var f1=rnd(3,12),f2=rnd(3,12),P=f1*f2;
+    var cand=noDivisores(P,2,P-1).filter(function(x){return x!==f1&&x!==f2});
+    var malos=shuffle(cand).slice(0,3);
+    var buenos=[f1,f2];
+    var good=pick(buenos);
+    return qChoice("Sabemos que "+f1+" × "+f2+" = "+P+". ¿Cuál de estos números es divisor de "+P+"?",
+      [good].concat(malos).map(String),String(good),
+      "Si "+f1+" × "+f2+" = "+P+", los dos factores ("+f1+" y "+f2+") son divisores de "+P+", y "+P+" es múltiplo de los dos.",
+      {t:"prod",f1:f1,f2:f2,P:P,good:good});
+  }
+  var k2=rnd(3,12),n2=d*k2;
+  if(Math.random()<0.5){
+    return qChoice("Si "+d+" es divisor de "+n2+", entonces "+n2+" es … de "+d+".",["múltiplo","divisor","resto","cociente"],"múltiplo",
+      divTxt(n2,d).replace(/ y no sobra nada/,"")+" exacta. Si a es divisor de b, entonces b es múltiplo de a.",{t:"frase1",d:d,n:n2});
+  }
+  return qChoice("Si "+n2+" es múltiplo de "+d+", entonces "+d+" es … de "+n2+".",["divisor","múltiplo","resto","cociente"],"divisor",
+    "Los dos conceptos van de la mano: si b es múltiplo de a, entonces a es divisor de b.",{t:"frase2",d:d,n:n2});
+}
+
+/* ===== Actividad 3: Todos los divisores ===== */
+var POOL3=[12,16,18,20,24,28,30,32,36,40,42,45,48];
+function genA3(usados){
+  var n;do{n=pick(POOL3)}while(usados[n]);usados[n]=true;
+  var ds=divisores(n);
+  var tipo=pick(["multi","multi","multi","cuenta","cuenta","intruso","intruso"]);
+  if(tipo==="multi"){
+    var extra=Math.max(3,10-ds.length);
+    var malos=shuffle(noDivisores(n,1,n)).slice(0,extra);
+    return qMulti("Marca TODOS los divisores de "+n+".",ds.concat(malos),ds,
+      "Los divisores de "+n+" son: "+ds.join(", ")+" ("+ds.length+" divisores). Se comprueba dividiendo "+n+" entre cada número.",{t:"multi",n:n});
+  }
+  if(tipo==="cuenta"){
+    return qNumber("Escribe todos los divisores de "+n+" en tu cuaderno. ¿Cuántos divisores tiene "+n+"?",ds.length,
+      "Los divisores de "+n+" son: "+ds.join(", ")+". En total son "+ds.length+".",{t:"cuenta",n:n});
+  }
+  var bien=shuffle(ds.filter(function(x){return x>1&&x<n})).slice(0,3);
+  if(bien.length<3){bien=shuffle(ds).slice(0,3)}
+  var mal=pick(noDivisores(n,2,n-1));
+  return qChoice("¿Cuál de estos números NO es divisor de "+n+"?",bien.concat([mal]).map(String),String(mal),
+    divTxt(n,mal)+": no es exacta, por eso "+mal+" no es divisor de "+n+". Los divisores de "+n+" son "+ds.join(", ")+".",
+    {t:"intruso",n:n,mal:mal,bien:bien});
+}
+
+/* ===== Actividad 4: Verdadero o falso ===== */
+function genA4list(){
+  var g=[];
+  g.push(function(){return vf("1 es divisor de cualquier número.",true,"Cualquier número se puede dividir entre 1 y la división es exacta.",{t:"uno",ans:true})});
+  g.push(function(){var k=rnd(2,20);return vf("Cualquier número es divisor de 1.",false,"Falso. Por ejemplo, "+k+" no es divisor de 1, porque 1 : "+k+" no es exacta.",{t:"todos1",k:k,ans:false})});
+  g.push(function(){return vf("Cualquier número es divisor de sí mismo.",true,"Verdadero. Un número entre sí mismo siempre da 1 y la división es exacta.",{t:"simismo",ans:true})});
+  g.push(function(){return vf("Todos los números tienen más de un divisor.",false,"Falso. El número 1 solo tiene un divisor: el 1.",{t:"masde1",ans:false})});
+  g.push(function(){return vf("Existen números que no tienen divisores.",false,"Falso. Todos los números tienen al menos un divisor: el 1.",{t:"nodiv",ans:false})});
+  [0,1,2].forEach(function(i){g.push(function(){
+    var d=pick([3,4,5,6,7,8,9]),k=rnd(3,14),ex=Math.random()<0.5,n=ex?d*k:d*k+rnd(1,d-1);
+    return vf(d+" es divisor de "+n+".",ex,divTxt(n,d)+". "+(ex?"Es exacta: es verdadero.":"No es exacta: es falso."),{t:"isdiv",d:d,n:n,ans:ex});
+  })});
+  g.push(function(){var k=rnd(2,15);return vf("Si 2 es divisor de un número, ese número es par. Por ejemplo, el "+(2*k)+".",true,"Verdadero. Si 2 es divisor, el número es múltiplo de 2, y los múltiplos de 2 son pares.",{t:"par",ans:true})});
+  g.push(function(){
+    var p=pick([5,7,11,13,17,19]);
+    return vf("El número "+p+" solo tiene dos divisores: el 1 y el "+p+".",true,"Verdadero. Los divisores de "+p+" son "+divisores(p).join(" y ")+".",{t:"primo",n:p,ans:true});
+  });
+  g.push(function(){
+    var c=pick([9,15,21,25,27,35,49]),ds=divisores(c);
+    return vf("El número "+c+" solo tiene dos divisores: el 1 y el "+c+".",false,"Falso. Los divisores de "+c+" son "+ds.join(", ")+".",{t:"primo",n:c,ans:false});
+  });
+  g.push(function(){var d=pick([4,6,7,9]),n=d*rnd(3,9);return vf("Si "+d+" es divisor de "+n+", entonces "+n+" es múltiplo de "+d+".",true,"Verdadero. Divisor y múltiplo van siempre juntos: "+n+" : "+d+" = "+(n/d)+" exacta.",{t:"dm",d:d,n:n,ans:true})});
+  g.push(function(){var n=rnd(10,60);return vf("Un divisor de "+n+" puede ser mayor que "+n+".",false,"Falso. El divisor más grande de un número es el propio número.",{t:"mayor",n:n,ans:false})});
+  g.push(function(){var n=pick(POOL3),ds=divisores(n),ok=Math.random()<0.5,c=ok?ds.length:ds.length+pick([-1,1,2]);
+    return vf("El número "+n+" tiene "+c+" divisores.",ok,"Los divisores de "+n+" son "+ds.join(", ")+": "+ds.length+" divisores.",{t:"cuenta",n:n,c:c,ans:ok})});
+  return g;
+}
+
+/* ===== Actividad 5: Problemas de la vida real ===== */
+function genA5(){
+  var t=pick(["eq1","eq2","bill1","bill2","bot1","bot2","ter1","ter2","ter3"]);
+  if(t==="eq1"){
+    var N=rnd(14,40),k=rnd(3,9),r=N%k;
+    return qNumber("Somos "+N+" amigos y hacemos equipos de "+k+" personas. ¿Cuántas personas sobran?",r,
+      divTxt(N,k)+". Sobran "+r+" personas."+(r===0?" Como no sobra nadie, "+k+" es divisor de "+N+".":""),{t:"eq1",N:N,k:k,ans:r});
+  }
+  if(t==="eq2"){
+    var N2=pick([12,16,18,20,24,30,36]),ds=divisores(N2).filter(function(x){return x>1&&x<N2});
+    var good=pick(ds),mal=shuffle(noDivisores(N2,2,12)).slice(0,3);
+    return qChoice("Somos "+N2+" amigos y queremos hacer equipos con el mismo número de personas, sin que sobre ni falte nadie. ¿De cuántas personas puede ser cada equipo?",
+      [good].concat(mal).map(String),String(good),
+      divTxt(N2,good)+": es exacta, así que "+good+" es divisor de "+N2+". Con los otros números sobra alguien.",{t:"eq2",N:N2,good:good,mal:mal});
+  }
+  if(t==="bill1"){
+    var B=pick([10,20,50,100]),m=pick([2,5,10]);
+    if(B%m!==0)m=2;
+    return qNumber("Cambio un billete de "+eu(B)+" por monedas de "+eu(m)+", sin que me sobre ni me falte dinero. ¿Cuántas monedas me dan?",B/m,
+      B+" : "+m+" = "+(B/m)+". Me dan "+(B/m)+" monedas, porque "+m+" es divisor de "+B+".",{t:"bill1",B:B,m:m,ans:B/m});
+  }
+  if(t==="bill2"){
+    var B2=pick([5,10,15,20,25,30,50]),m2=pick([2,3,4,5]);
+    var ex=B2%m2===0;
+    return sino("¿Puedo cambiar un billete de "+eu(B2)+" por monedas de "+eu(m2)+" sin que me sobre ni me falte dinero?",ex,
+      divTxt(B2,m2)+". "+(ex?"Es exacta: sí se puede.":"No es exacta: no se puede, porque "+m2+" no es divisor de "+B2+"."),{t:"bill2",B:B2,m:m2,ans:ex});
+  }
+  if(t==="bot1"){
+    var Nb=pick([48,60,72,84,90,96,120]),kb=pick([5,6,7,8,9,12,24]),exb=Nb%kb===0;
+    return sino("Quiero comprar "+Nb+" botellas de agua y solo hay paquetes de "+kb+" botellas. ¿Puedo comprar exactamente "+Nb+" botellas sin que me sobren ni me falten?",exb,
+      divTxt(Nb,kb)+". "+(exb?"Es exacta: sí, comprando "+(Nb/kb)+" paquetes.":"No es exacta: no, porque "+kb+" no es divisor de "+Nb+"."),{t:"bot1",N:Nb,k:kb,ans:exb});
+  }
+  if(t==="bot2"){
+    var kb2=pick([4,6,8,12,24]),pk=rnd(3,12),Nb2=kb2*pk;
+    return qNumber("Necesito "+Nb2+" botellas y compro paquetes de "+kb2+" botellas. ¿Cuántos paquetes tengo que comprar para tener justo "+Nb2+" botellas?",pk,
+      Nb2+" : "+kb2+" = "+pk+". Necesito "+pk+" paquetes.",{t:"bot2",N:Nb2,k:kb2,ans:pk});
+  }
+  if(t==="ter1"){
+    var N3=pick([12,18,20,24,30,36,48]),ds3=divisores(N3).filter(function(x){return x>1&&x<N3}),L=pick(ds3);
+    return qNumber("Una terraza rectangular está cubierta con "+N3+" cuadrados de césped en total. Si mide "+L+" cuadrados de largo, ¿cuántos mide de ancho?",N3/L,
+      N3+" : "+L+" = "+(N3/L)+". Mide "+(N3/L)+" cuadrados de ancho ("+L+" × "+(N3/L)+" = "+N3+").",{t:"ter1",N:N3,L:L,ans:N3/L});
+  }
+  if(t==="ter2"){
+    var N4=pick([11,12,13,16,18,24,30,36]),c=divisores(N4).length;
+    return qNumber("Una terraza rectangular tiene "+N4+" cuadrados de césped en total. ¿Cuántas medidas distintas de largo × ancho puede tener? (Cuenta 6 × 4 y 4 × 6 como medidas distintas.)",c,
+      "Cada divisor de "+N4+" es un posible largo. Los divisores de "+N4+" son "+divisores(N4).join(", ")+": hay "+c+" medidas posibles.",{t:"ter2",N:N4,ans:c});
+  }
+  var comp=shuffle([10,12,14,15,16,18,20,21,22,24,25,26,27,28]).slice(0,3),pr=pick([11,13,17,19,23,29]);
+  return qChoice("¿Con cuál de estos números de cuadrados de césped solo se puede formar una terraza de 1 cuadrado de ancho (y no otros rectángulos)?",
+    comp.concat([pr]).map(String),String(pr),
+    pr+" solo tiene dos divisores (1 y "+pr+"), así que solo se puede formar un rectángulo de "+pr+" × 1. Los otros números tienen más divisores.",{t:"ter3",comp:comp,pr:pr});
+}
+
+/* ===== Generador de una partida ===== */
+var ACTIVIDADES=[
+  {id:1,icon:"🔢",nombre:"¿Es divisor?",desc:"Divide y mira si sobra algo.",enun:"Divide y comprueba si la división es exacta. Si no sobra nada, el primer número es divisor del segundo."},
+  {id:2,icon:"🔁",nombre:"Divisor y múltiplo",desc:"Dos conceptos que van de la mano.",enun:"Si a es divisor de b, entonces b es múltiplo de a. Elige la respuesta correcta."},
+  {id:3,icon:"🧩",nombre:"Todos los divisores",desc:"Busca todos los divisores de un número.",enun:"Los divisores de un número son los que lo dividen de forma exacta. No olvides el 1 y el propio número."},
+  {id:4,icon:"✅",nombre:"Verdadero o falso",desc:"Piensa si la frase es cierta.",enun:"Lee cada afirmación y decide si es verdadera o falsa. Piensa en ejemplos."},
+  {id:5,icon:"🏟️",nombre:"Divisores en la vida real",desc:"Equipos, billetes, paquetes y terrazas.",enun:"Resuelve cada problema pensando en divisiones exactas (que no sobre ni falte nada)."}
+];
+function construir(id){
+  var qs=[],vistos={},intentos=0,usados={};
+  if(id===4){
+    while(true){
+      var l4=shuffle(genA4list()).slice(0,10).map(function(f){return f()}),v4={},ok4=true;
+      l4.forEach(function(q){if(v4[q.text])ok4=false;v4[q.text]=1});
+      if(ok4)return l4;
+    }
+  }
+  while(qs.length<10&&intentos<2000){
+    intentos++;
+    var q=id===1?genA1():id===2?genA2():id===3?genA3(usados):genA5();
+    if(vistos[q.text])continue;
+    vistos[q.text]=true;qs.push(q);
+  }
+  return qs;
+}
+
+/* ===== Interfaz ===== */
+if(typeof document!=="undefined"){
+var app=document.getElementById("app");
+var S={nombre:"",medallas:{},actual:null};
+var timer=null;
+var ANIMO_OK=["¡Muy bien, NOMBRE!","¡Genial, NOMBRE, sigue así!","¡Eso es, NOMBRE! ¡Qué crack!","¡Correcto! ¡Vas imparable, NOMBRE!","¡Bien hecho, NOMBRE!"];
+var ANIMO_MAL=["No pasa nada, NOMBRE, de los errores se aprende.","¡Ánimo, NOMBRE! La próxima te sale.","Casi, NOMBRE. Lee la explicación y sigue.","Tranquilo, NOMBRE, ¡tú puedes!"];
+function msg(a){return pick(a).replace(/NOMBRE/g,S.nombre)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function fmt(t){var m=Math.floor(t/60),s=t%60;return (m<10?"0":"")+m+":"+(s<10?"0":"")+s}
+
+function inicio(){
+  clearInterval(timer);
+  app.innerHTML='<div class="card"><h1>➗ Divisores</h1><p>Practica los divisores con 5 actividades de 10 ejercicios. Cada vez que juegues, los ejercicios cambian.</p>'+
+  '<button id="go">¡Empezar!</button></div>'+
+  '<div class="tip"><b>Recuerda:</b> un número es divisor de otro si, al dividir el segundo entre el primero, la división es exacta (el resto es 0).<br>Ejemplo: 14 : 2 = 7 exacta, así que 2 es divisor de 14. Pero 14 : 3 = 4 y sobran 2, así que 3 no es divisor de 14.</div>';
+  var go=function(){S.nombre="Estudiante";menu()};
+  document.getElementById("go").onclick=go;
+  
+}
+function menu(){
+  clearInterval(timer);
+  var h='<div class="card"><h2>Hola, '+esc(S.nombre)+' 👋</h2><p>Elige una actividad. Tienes 10 ejercicios en cada una. Cada acierto a la primera vale 10 puntos.</p><div class="menu">';
+  ACTIVIDADES.forEach(function(a){
+    var m=S.medallas[a.id];
+    h+='<button data-id="'+a.id+'"><b>'+a.icon+' '+a.id+'. '+a.nombre+'</b><span>'+a.desc+'</span>'+(m?'<br><span>Mejor: '+m.icon+' '+m.pts+' puntos · '+fmt(m.t)+'</span>':'')+'</button>';
+  });
+  h+='</div></div><button class="alt" id="cambia">Cambiar de nombre</button>';
+  app.innerHTML=h;
+  Array.prototype.forEach.call(app.querySelectorAll(".menu button"),function(b){b.onclick=function(){jugar(+b.getAttribute("data-id"))}});
+  document.getElementById("cambia").onclick=inicio;
+}
+function jugar(id){
+  var act=ACTIVIDADES[id-1];
+  S.actual={act:act,qs:construir(id),i:0,pts:0,t:0,fallos:0};
+  clearInterval(timer);
+  timer=setInterval(function(){S.actual.t++;var e=document.getElementById("tm");if(e)e.textContent="⏱️ "+fmt(S.actual.t)},1000);
+  pregunta();
+}
+function pregunta(){
+  var A=S.actual,q=A.qs[A.i],sel=[];
+  var h='<div class="card"><div class="bar"><span>'+A.act.icon+' '+A.act.nombre+'</span><span>Ejercicio '+(A.i+1)+' de 10</span><span id="pt">⭐ '+A.pts+'</span><span id="tm">⏱️ '+fmt(A.t)+'</span></div>'+
+   '<div class="prog"><div style="width:'+(A.i*10)+'%"></div></div><div class="enun"><b>Enunciado:</b> '+A.act.enun+'</div><div class="q">'+esc(q.text)+'</div>';
+  if(q.kind==="number"){
+    h+='<input id="num" type="number" inputmode="numeric" placeholder="Tu respuesta"><br><br><button id="ok">Comprobar</button>';
+  }else{
+    h+='<div class="opts" id="opts">'+q.options.map(function(o,k){return '<button class="opt" data-k="'+k+'">'+esc(o)+'</button>'}).join("")+'</div>';
+    if(q.kind==="multi")h+='<br><button id="ok">Comprobar</button>';
+  }
+  h+='<div id="fb"></div></div><button class="alt" id="salir">Volver al menú</button>';
+  app.innerHTML=h;
+  document.getElementById("salir").onclick=menu;
+  var hecho=false;
+  function fin(bien){
+    hecho=true;
+    if(bien)A.pts+=10;
+    document.getElementById("pt").textContent="⭐ "+A.pts;
+    var fb=document.getElementById("fb");
+    fb.innerHTML='<div class="fb '+(bien?"good":"wrong")+'"><b>'+(bien?msg(ANIMO_OK):msg(ANIMO_MAL))+'</b><br>'+esc(q.explain)+'</div><br><button id="sig">'+(A.i<9?"Siguiente":"Ver resultado")+'</button>';
+    document.getElementById("sig").onclick=function(){A.i++;if(A.i<10)pregunta();else final()};
+  }
+  if(q.kind==="choice"){
+    Array.prototype.forEach.call(document.querySelectorAll("#opts button"),function(b){
+      b.onclick=function(){
+        if(hecho)return;
+        var k=+b.getAttribute("data-k"),bien=k===q.correct;
+        Array.prototype.forEach.call(document.querySelectorAll("#opts button"),function(x){x.disabled=true;var kk=+x.getAttribute("data-k");if(kk===q.correct)x.className="opt ok";else if(kk===k)x.className="opt bad"});
+        fin(bien);
+      };
+    });
+  }else if(q.kind==="multi"){
+    Array.prototype.forEach.call(document.querySelectorAll("#opts button"),function(b){
+      b.onclick=function(){
+        if(hecho)return;
+        var v=+q.options[+b.getAttribute("data-k")],p=sel.indexOf(v);
+        if(p<0){sel.push(v);b.className="opt sel"}else{sel.splice(p,1);b.className="opt"}
+      };
+    });
+    document.getElementById("ok").onclick=function(){
+      if(hecho)return;
+      if(!sel.length){return}
+      document.getElementById("ok").disabled=true;
+      var s=sel.slice().sort(function(a,b){return a-b});
+      var bien=JSON.stringify(s)===JSON.stringify(q.correct);
+      Array.prototype.forEach.call(document.querySelectorAll("#opts button"),function(x){
+        x.disabled=true;var v=+q.options[+x.getAttribute("data-k")];
+        var es=q.correct.indexOf(v)>=0,mar=sel.indexOf(v)>=0;
+        if(es)x.className="opt ok";else if(mar)x.className="opt bad";
+      });
+      fin(bien);
+    };
+  }else{
+    var chk=function(){
+      if(hecho)return;
+      var v=document.getElementById("num").value.trim();
+      if(v==="")return;
+      document.getElementById("ok").disabled=true;document.getElementById("num").disabled=true;
+      fin(Number(v)===q.correct);
+    };
+    document.getElementById("ok").onclick=chk;
+    document.getElementById("num").onkeydown=function(e){if(e.key==="Enter")chk()};
+  }
+}
+
+
+function final(){
+  clearInterval(timer);
+  var A=S.actual,p=A.pts,icon,tit;
+  if(p>=90){icon="🥇";tit="Medalla de oro"}else if(p>=70){icon="🥈";tit="Medalla de plata"}else if(p>=50){icon="🥉";tit="Medalla de bronce"}else{icon="💪";tit="Sigue practicando"}
+  var prev=S.medallas[A.act.id];
+  if(!prev||p>prev.pts||(p===prev.pts&&A.t<prev.t))S.medallas[A.act.id]={pts:p,t:A.t,icon:icon};
+  var frase=p>=90?"¡Increíble, "+S.nombre+"! Dominas los divisores.":p>=70?"¡Muy bien, "+S.nombre+"! Un poco más y consigues el oro.":p>=50?"¡Buen trabajo, "+S.nombre+"! Repite y mejorarás.":"No te rindas, "+S.nombre+". Repasa el recordatorio y vuelve a intentarlo, ¡cada partida es distinta!";
+  app.innerHTML='<div class="card"><div class="medal">'+icon+'</div><h2 style="text-align:center">'+tit+'</h2><p style="text-align:center;font-size:1.2rem">'+frase+'</p>'+
+   '<p style="text-align:center"><b>Puntos: '+p+' de 100</b> · Tiempo: '+fmt(A.t)+'</p><div style="text-align:center"><button id="otra">Jugar otra vez</button><button class="alt" id="men">Menú</button></div></div>';
+  document.getElementById("otra").onclick=function(){jugar(A.act.id)};
+  document.getElementById("men").onclick=menu;
+}
+inicio();
+}
+if(typeof module!=="undefined")module.exports={construir:construir,divisores:divisores};
+</script>
+
+
+</body></html>

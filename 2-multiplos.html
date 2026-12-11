@@ -1,0 +1,207 @@
+<html lang="es"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Múltiplos · Repasalandia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#eef3fb;color:#1c2a3a;line-height:1.4}
+.wrap{max-width:820px;margin:0 auto;padding:14px}
+.banner{width:100%;min-height:90px;background:linear-gradient(135deg,#5e35b1 0%,#311b92 100%);border-left:8px solid #b39ddb;border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:15px 30px;box-shadow:0 4px 6px rgba(0,0,0,.1);flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.banner span.t{color:#fff;font-size:clamp(1.2rem,2.5vw,1.8rem);font-weight:bold;letter-spacing:.5px;text-transform:uppercase}
+.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:14px}
+h2{margin:0 0 8px;font-size:1.3rem}
+input[type=text],input[type=number]{font-size:1.2rem;padding:10px;border:2px solid #b39ddb;border-radius:8px;width:100%;max-width:320px}
+button{font-size:1.05rem;padding:11px 16px;border:0;border-radius:8px;background:#5e35b1;color:#fff;cursor:pointer;margin:4px 4px 4px 0}
+button:hover{background:#4527a0}
+button.sec{background:#e1d8f5;color:#311b92}
+button:disabled{opacity:.5;cursor:default}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.menu button{text-align:left;padding:14px;background:#fff;color:#1c2a3a;border:2px solid #b39ddb}
+.menu button:hover{background:#f1ebfb}
+.menu small{display:block;color:#555;margin-top:4px}
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:600;margin-bottom:10px}
+.enun{background:#f1ebfb;border-radius:8px;padding:10px;margin-bottom:12px}
+.q{font-size:1.2rem;margin:10px 0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-width:80px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:10px 0}
+.tiles button{background:#fff;color:#1c2a3a;border:2px solid #b39ddb;margin:0;padding:12px 0;font-size:1.1rem}
+.tiles button.sel{background:#5e35b1;color:#fff}
+.tiles button.ok{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.tiles button.bad{background:#c62828;color:#fff;border-color:#c62828}
+.tiles button.miss{background:#fff;color:#2e7d32;border:3px dashed #2e7d32}
+.fb{margin-top:10px;padding:10px;border-radius:8px;font-weight:600}
+.fb.good{background:#e8f5e9;color:#1b5e20}.fb.no{background:#ffebee;color:#b71c1c}
+.hide{display:none}
+.medal{font-size:3.5rem;text-align:center}
+.foot{text-align:center;font-size:.85rem;color:#445;padding:10px}
+.prog{height:10px;background:#e1d8f5;border-radius:6px;overflow:hidden;margin-bottom:10px}
+.prog div{height:100%;background:#5e35b1;width:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="banner"><span class="t">Múltiplos</span><span style="font-size:2rem;opacity:.9" aria-hidden="true">✖️</span></div>
+<div id="app"><div class="card"><h2>¡Hola! Vamos a repasar los múltiplos</h2><button id="go">Empezar</button></div></div>
+<div class="foot">Juego creado por Cristian con ayuda de la IA | c.yustevalero@edu.gva.es</div>
+</div>
+<script>
+/* ===== Generadores (lógica pura, comprobable) ===== */
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(a){return a[rnd(0,a.length-1)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function isMult(n,k){return n%k===0;}
+var DIAS=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+
+/* Actividad 1: calcula múltiplos */
+function gen1(){
+  var t=rnd(1,3),k=pick([2,3,4,5,6,7,8,9,10,11,12]);
+  if(t===1){
+    var len=5,pos=rnd(1,4),list=[];
+    for(var i=0;i<len;i++)list.push(k*i);
+    var ans=list[pos],shown=list.map(function(x,i){return i===pos?'__':x;}).join(', ');
+    return {key:'a1l'+k+'-'+pos,type:'input',q:'Los múltiplos de '+k+' son '+shown+'… ¿Qué número falta?',answer:ans,
+      explain:'Los múltiplos de '+k+' se obtienen multiplicando por 0, 1, 2, 3, 4…: '+k+'×'+pos+' = '+ans+'.'};
+  }
+  if(t===2){
+    var m=k*rnd(1,9);
+    return {key:'a1s'+k+'-'+m,type:'input',q:'¿Cuál es el múltiplo de '+k+' que va justo después de '+m+'?',answer:m+k,
+      explain:'Se suma '+k+': '+m+' + '+k+' = '+(m+k)+'.'};
+  }
+  var good=k*rnd(2,9),opts=[good];
+  while(opts.length<4){var c=rnd(k+1,k*9+8);if(!isMult(c,k)&&opts.indexOf(c)<0)opts.push(c);}
+  return {key:'a1c'+k+'-'+good,type:'choice',q:'¿Cuál de estos números es múltiplo de '+k+'?',options:shuffle(opts).map(String),answer:String(good),
+    explain:good+' : '+k+' = '+(good/k)+' (división exacta). Los otros números no se pueden obtener multiplicando '+k+' por un número natural.'};
+}
+/* Actividad 2: ¿es múltiplo? */
+function gen2(){
+  var k=pick([2,3,4,5,6,7,8,9,10]),yes=Math.random()<0.5,n;
+  if(yes){n=k*rnd(2,Math.floor(99/k));}else{do{n=rnd(11,99);}while(isMult(n,k));}
+  var r=n%k,qd=Math.floor(n/k);
+  return {key:'a2'+n+'-'+k,type:'choice',q:'¿Es '+n+' múltiplo de '+k+'?',options:['Sí','No'],answer:yes?'Sí':'No',
+    explain:'Divide '+n+' entre '+k+': cociente '+qd+', resto '+r+'. '+(yes?'La división es exacta, así que '+n+' es múltiplo de '+k+'.':'La división no es exacta, así que '+n+' no es múltiplo de '+k+'.')};
+}
+/* Actividad 3: múltiplos en un intervalo */
+function gen3(){
+  var k=pick([2,3,4,5,6,7,10]),lo=rnd(5,60),hi=lo+21,tiles=[],ans=[];
+  for(var i=lo+1;i<hi;i++){tiles.push(i);if(isMult(i,k))ans.push(i);}
+  return {key:'a3'+k+'-'+lo,type:'multi',q:'Marca todos los múltiplos de '+k+' que son mayores que '+lo+' y menores que '+hi+'.',tiles:tiles,answer:ans,
+    explain:'Los múltiplos de '+k+' entre '+lo+' y '+hi+' son: '+ans.join(', ')+'.'};
+}
+/* Actividad 4: múltiplos comunes */
+function gen4(){
+  var p=pick([[2,3],[2,5],[3,4],[3,5],[2,7],[4,6],[2,4],[3,6],[5,10],[4,5]]),N=pick([30,40]),tiles=[],ans=[];
+  for(var i=0;i<N;i++){tiles.push(i);if(isMult(i,p[0])&&isMult(i,p[1]))ans.push(i);}
+  return {key:'a4'+p.join('-')+'-'+N,type:'multi',q:'Marca los números menores que '+N+' que son múltiplos de '+p[0]+' y de '+p[1]+' a la vez.',tiles:tiles,answer:ans,
+    explain:'Son múltiplos de '+p[0]+' y de '+p[1]+': '+ans.join(', ')+'. (El 0 es múltiplo de todos los números.)'};
+}
+/* Actividad 5: múltiplos en la vida real */
+function gen5(){
+  var t=rnd(1,7);
+  if(t===1){var n=rnd(2,12);return {key:'a5b'+n,type:'input',q:'🥖 Una barra de pan cuesta 2 €. ¿Cuántos euros cuestan '+n+' barras?',answer:2*n,explain:'2 × '+n+' = '+(2*n)+' €. El precio es un múltiplo de 2.'};}
+  if(t===2){var n2=rnd(2,9);return {key:'a5h'+n2,type:'input',q:'🍞 Una hogaza cuesta 6 €. ¿Cuántos euros cuestan '+n2+' hogazas?',answer:6*n2,explain:'6 × '+n2+' = '+(6*n2)+' €. El precio es un múltiplo de 6.'};}
+  if(t===3){var e=rnd(7,25);return {key:'a5q'+e,type:'input',q:'🥖 Con '+e+' € compras barras de pan de 2 € cada una. ¿Cuántas barras puedes comprar como máximo?',answer:Math.floor(e/2),explain:e+' : 2 = '+Math.floor(e/2)+' y sobran '+(e%2)+' €.'};}
+  if(t===4){var e2=rnd(7,25);return {key:'a5s'+e2,type:'input',q:'🥖 Con '+e2+' € compras todas las barras de 2 € que puedes. ¿Cuántos euros te sobran?',answer:e2%2,explain:e2+' : 2 = '+Math.floor(e2/2)+', resto '+(e2%2)+'. '+(e2%2===0?'No sobra nada porque '+e2+' es múltiplo de 2.':'Sobra 1 € porque '+e2+' no es múltiplo de 2.')};}
+  if(t===5){
+    var d=rnd(0,6),n3=pick([8,9,15,16,20,22,23,29,30,36,40,45,50,60]),res=(d+n3)%7;
+    return {key:'a5d'+d+'-'+n3,type:'choice',q:'📅 Hoy es '+DIAS[d]+'. ¿Qué día de la semana será dentro de '+n3+' días?',options:DIAS.slice(),answer:DIAS[res],
+      explain:n3+' : 7 = '+Math.floor(n3/7)+', resto '+(n3%7)+'. Pasan '+Math.floor(n3/7)+' semanas completas y '+(n3%7)+' día(s) más. '+(n3%7===0?'Como '+n3+' es múltiplo de 7, será otra vez '+DIAS[d]+'.':'Será '+DIAS[res]+'.')};
+  }
+  if(t===6){var p=pick([6,8,10,12]),np=rnd(2,12);return {key:'a5p'+p+'-'+np,type:'input',q:'🃏 Cada paquete de cromos trae '+p+' cromos. Has comprado '+np+' paquetes. ¿Cuántos cromos tienes en total?',answer:p*np,explain:p+' × '+np+' = '+(p*np)+'. El total es un múltiplo de '+p+'.'};}
+  var p2=pick([6,8,10,12]),np2=rnd(3,12),tot=p2*np2;
+  return {key:'a5r'+p2+'-'+np2,type:'input',q:'🃏 Cada paquete trae '+p2+' cromos. Entre todos los paquetes tengo '+tot+' cromos. ¿Cuántos paquetes he comprado?',answer:np2,explain:tot+' : '+p2+' = '+np2+'. '+tot+' es múltiplo de '+p2+'.'};
+}
+var ACTS=[
+ {id:1,name:'Calcula múltiplos',icon:'🔢',gen:gen1,intro:'Completa listas y encuentra múltiplos. Recuerda: los múltiplos de un número se obtienen multiplicándolo por 0, 1, 2, 3, 4…'},
+ {id:2,name:'¿Es múltiplo?',icon:'➗',gen:gen2,intro:'Divide y mira el resto. Si la división es exacta (resto 0), el primer número es múltiplo del segundo.'},
+ {id:3,name:'Busca en el intervalo',icon:'🔎',gen:gen3,intro:'Toca los números que cumplen lo que pide el enunciado y pulsa «Comprobar».'},
+ {id:4,name:'Múltiplos comunes',icon:'🤝',gen:gen4,intro:'Busca los números que son múltiplos de los dos números a la vez. Toca los números y pulsa «Comprobar».'},
+ {id:5,name:'Múltiplos en la vida real',icon:'🛒',gen:gen5,intro:'Resuelve problemas de panes, días de la semana y paquetes de cromos usando los múltiplos.'}
+];
+function buildSet(gen,n){var set=[],keys={},tries=0;while(set.length<n&&tries<2000){tries++;var q=gen();if(!keys[q.key]){keys[q.key]=1;set.push(q);}}return set;}
+if(typeof module!=='undefined'){module.exports={gen1:gen1,gen2:gen2,gen3:gen3,gen4:gen4,gen5:gen5,buildSet:buildSet,ACTS:ACTS};}
+
+/* ===== Interfaz ===== */
+if(typeof document!=='undefined'){
+var app=document.getElementById('app'),name='',best={},cur=null;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function fmt(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
+function medalOf(c,n){var f=c/n;return f>=0.9?'🥇':f>=0.7?'🥈':f>=0.5?'🥉':'';}
+function home(){
+  app.innerHTML='<div class="card"><h2>¡Hola! Vamos a repasar los múltiplos</h2>'+
+  '<button id="go">Empezar</button></div>';
+  document.getElementById('go').onclick=function(){name='Estudiante';menu();};
+}
+function menu(){
+  var h='<div class="card"><h2>Menú principal</h2><p>'+esc(name)+', elige una actividad. Cada una tiene 10 ejercicios que cambian cada vez que juegas.</p><div class="menu">';
+  ACTS.forEach(function(a,i){h+='<button data-i="'+i+'">'+a.icon+' '+(i+1)+'. '+esc(a.name)+'<small>'+(best[a.id]?'Mejor: '+best[a.id].score+' puntos '+best[a.id].medal:'Sin jugar todavía')+'</small></button>';});
+  app.innerHTML=h+'</div></div>';
+  Array.prototype.forEach.call(app.querySelectorAll('.menu button'),function(b){b.onclick=function(){start(+b.getAttribute('data-i'));};});
+}
+function start(i){
+  var a=ACTS[i];cur={a:a,i:i,set:buildSet(a.gen,10),idx:0,score:0,correct:0,streak:0,t0:Date.now(),timer:null};
+  cur.timer=setInterval(function(){var e=document.getElementById('tm');if(e)e.textContent='⏱ '+fmt(Math.floor((Date.now()-cur.t0)/1000));},500);
+  show();
+}
+function msgOk(){
+  var s=cur.streak,n=esc(name);
+  if(s>=5)return '¡Increíble, '+n+'! Llevas '+s+' seguidas. ¡Eres un crack de los múltiplos!';
+  if(s>=3)return '¡Qué racha, '+n+'! '+s+' aciertos seguidos.';
+  return pick(['¡Muy bien, '+n+'!','¡Correcto, '+n+'! Sigue así.','¡Buen trabajo, '+n+'!','¡Eso es, '+n+'!']);
+}
+function msgNo(){var n=esc(name);return pick(['No pasa nada, '+n+'. Fíjate en la explicación y lo harás mejor en la siguiente.','Casi, '+n+'. Aprender es practicar. ¡Tú puedes!','¡Ánimo, '+n+'! Los errores nos ayudan a aprender.']);}
+function show(){
+  var q=cur.set[cur.idx],a=cur.a,done=false;
+  var h='<div class="card"><div class="bar"><span>'+a.icon+' '+esc(a.name)+'</span><span>Ejercicio '+(cur.idx+1)+'/10</span><span>⭐ '+cur.score+'</span><span id="tm">⏱ '+fmt(Math.floor((Date.now()-cur.t0)/1000))+'</span></div>'+
+   '<div class="prog"><div style="width:'+(cur.idx*10)+'%"></div></div>'+
+   '<div class="enun"><b>Enunciado:</b> '+esc(a.intro)+'</div><div class="q">'+esc(q.q)+'</div><div id="area"></div><div id="fb"></div><div id="nx"></div></div>';
+  app.innerHTML=h;
+  var area=document.getElementById('area');
+  function finish(ok,extraHtml){
+    if(done)return;done=true;
+    if(ok){cur.score+=10;cur.correct++;cur.streak++;}else cur.streak=0;
+    document.getElementById('fb').innerHTML='<div class="fb '+(ok?'good':'no')+'">'+(ok?msgOk():msgNo())+'<br><span style="font-weight:400">'+esc(q.explain)+'</span></div>';
+    document.getElementById('nx').innerHTML='<button id="next">'+(cur.idx<9?'Siguiente ➜':'Ver resultado 🏁')+'</button>';
+    document.getElementById('next').onclick=function(){cur.idx++;if(cur.idx>=10)end();else show();};
+    var sc=document.querySelector('.bar span:nth-child(3)');if(sc)sc.textContent='⭐ '+cur.score;
+  }
+  if(q.type==='input'){
+    area.innerHTML='<input type="number" id="inp" inputmode="numeric" placeholder="Tu respuesta"><br><button id="ck">Comprobar</button>';
+    var inp=document.getElementById('inp');inp.focus();
+    var chk=function(){if(done)return;var v=inp.value.trim();if(v==='')return;finish(Number(v)===q.answer);inp.disabled=true;document.getElementById('ck').disabled=true;};
+    document.getElementById('ck').onclick=chk;inp.onkeydown=function(e){if(e.key==='Enter')chk();};
+  }else if(q.type==='choice'){
+    area.innerHTML='<div class="opts">'+q.options.map(function(o,j){return '<button data-j="'+j+'">'+esc(o)+'</button>';}).join('')+'</div>';
+    Array.prototype.forEach.call(area.querySelectorAll('button'),function(b){b.onclick=function(){if(done)return;
+      Array.prototype.forEach.call(area.querySelectorAll('button'),function(x){x.disabled=true;if(x.textContent===q.answer)x.style.background='#2e7d32';});
+      var ok=b.textContent===q.answer;if(!ok)b.style.background='#c62828';finish(ok);};});
+  }else{
+    var sel={};
+    area.innerHTML='<div class="tiles">'+q.tiles.map(function(t){return '<button data-n="'+t+'">'+t+'</button>';}).join('')+'</div><button id="ck">Comprobar</button>';
+    var tl=area.querySelectorAll('.tiles button');
+    Array.prototype.forEach.call(tl,function(b){b.onclick=function(){if(done)return;var n=b.getAttribute('data-n');if(sel[n]){delete sel[n];b.classList.remove('sel');}else{sel[n]=1;b.classList.add('sel');}};});
+    document.getElementById('ck').onclick=function(){if(done)return;this.disabled=true;var ok=true;
+      Array.prototype.forEach.call(tl,function(b){var n=+b.getAttribute('data-n'),should=q.answer.indexOf(n)>=0,chosen=!!sel[n];b.classList.remove('sel');
+        if(should&&chosen)b.classList.add('ok');else if(!should&&chosen){b.classList.add('bad');ok=false;}else if(should&&!chosen){b.classList.add('miss');ok=false;}});
+      finish(ok);};
+  }
+}
+function end(){
+  clearInterval(cur.timer);
+  var secs=Math.floor((Date.now()-cur.t0)/1000),m=medalOf(cur.correct,10),n=esc(name);
+  var txt=cur.correct>=9?'¡Fantástico, '+n+'! Dominas los múltiplos.':cur.correct>=7?'¡Muy bien, '+n+'! Casi lo tienes todo.':cur.correct>=5?'Buen intento, '+n+'. Con un poco más de práctica lo conseguirás.':'No te rindas, '+n+'. Repasa y vuelve a intentarlo: cada partida tiene ejercicios nuevos.';
+  if(!best[cur.a.id]||cur.score>best[cur.a.id].score)best[cur.a.id]={score:cur.score,medal:m};
+  app.innerHTML='<div class="card"><h2>Resultado: '+esc(cur.a.name)+'</h2><div class="medal">'+(m||'💪')+'</div>'+
+   '<p style="text-align:center;font-size:1.2rem">'+cur.correct+' aciertos de 10 · ⭐ '+cur.score+' puntos · ⏱ '+fmt(secs)+'</p><p style="text-align:center">'+txt+'</p>'+
+   '<p style="text-align:center;font-size:.9rem">🥇 9-10 aciertos · 🥈 7-8 · 🥉 5-6</p>'+
+   '<div style="text-align:center"><button id="again">Jugar otra vez</button><button class="sec" id="mn">Menú</button></div></div>';
+  var i=cur.i;document.getElementById('again').onclick=function(){start(i);};document.getElementById('mn').onclick=menu;
+}
+home();
+}
+
+
+</script>
+
+
+</body></html>
